@@ -134,3 +134,19 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# --- ArchAnalyzer-B4 additions ---
+
+# Vite local overrides and SSR build output
+*.local
+dist-ssr
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE settings
+.idea/
+.vscode/
+*.swp

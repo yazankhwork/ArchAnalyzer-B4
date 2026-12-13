@@ -1,0 +1,324 @@
+{
+  "notice": "Demonstration data for the ArchAnalyzer HW1 prototype. Not extracted from real source code.",
+  "architectures": [
+    {
+      "id": "arch-online-store-planned",
+      "projectId": "online-store",
+      "type": "planned",
+      "demoKey": "online-store",
+      "notes": "Planned design prepared by the team.",
+      "groups": [
+        {
+          "id": "lc-user-management",
+          "name": "User Management",
+          "description": "Account sign-in, registration and user data.",
+          "isShared": false
+        },
+        {
+          "id": "lc-purchase-management",
+          "name": "Purchase Management",
+          "description": "Shopping cart, order history and purchase logic.",
+          "isShared": false
+        },
+        {
+          "id": "lc-shared-library",
+          "name": "Shared Library",
+          "description": "Infrastructure intentionally shared by several groups.",
+          "isShared": true
+        }
+      ],
+      "components": [
+        {
+          "id": "rc-login",
+          "name": "Login.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/Login.js",
+          "type": "JavaScript module",
+          "description": "Handles user sign-in requests."
+        },
+        {
+          "id": "rc-register",
+          "name": "Register.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/Register.js",
+          "type": "JavaScript module",
+          "description": "Handles new account registration."
+        },
+        {
+          "id": "rc-user-service",
+          "name": "UserService.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/UserService.js",
+          "type": "JavaScript module",
+          "description": "User account logic used by sign-in and registration."
+        },
+        {
+          "id": "rc-cart-validator",
+          "name": "CartValidator.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/CartValidator.js",
+          "type": "JavaScript module",
+          "description": "Validates cart contents."
+        },
+        {
+          "id": "rc-cart",
+          "name": "Cart.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/Cart.js",
+          "type": "JavaScript module",
+          "description": "Manages the shopping cart."
+        },
+        {
+          "id": "rc-history",
+          "name": "History.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/History.js",
+          "type": "JavaScript module",
+          "description": "Shows past orders."
+        },
+        {
+          "id": "rc-cart-service",
+          "name": "CartService.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/CartService.js",
+          "type": "JavaScript module",
+          "description": "Cart and order logic."
+        },
+        {
+          "id": "rc-db-connection",
+          "name": "DBConnection.js",
+          "groupId": "lc-shared-library",
+          "path": "src/features/shared/DBConnection.js",
+          "type": "JavaScript module",
+          "description": "Shared database access."
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep-login-user-service",
+          "sourceId": "rc-login",
+          "targetId": "rc-user-service",
+          "evidence": null
+        },
+        {
+          "id": "dep-register-user-service",
+          "sourceId": "rc-register",
+          "targetId": "rc-user-service",
+          "evidence": null
+        },
+        {
+          "id": "dep-cart-cart-service",
+          "sourceId": "rc-cart",
+          "targetId": "rc-cart-service",
+          "evidence": null
+        },
+        {
+          "id": "dep-history-cart-service",
+          "sourceId": "rc-history",
+          "targetId": "rc-cart-service",
+          "evidence": null
+        },
+        {
+          "id": "dep-user-service-db-connection",
+          "sourceId": "rc-user-service",
+          "targetId": "rc-db-connection",
+          "evidence": null
+        },
+        {
+          "id": "dep-cart-service-db-connection",
+          "sourceId": "rc-cart-service",
+          "targetId": "rc-db-connection",
+          "evidence": null
+        },
+        {
+          "id": "dep-cart-validator-cart-service",
+          "sourceId": "rc-cart-validator",
+          "targetId": "rc-cart-service",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "arch-online-store-implemented",
+      "projectId": "online-store",
+      "type": "implemented",
+      "demoKey": "online-store",
+      "notes": "Simulated implemented model. In the future it will be extracted from source code; in this prototype it is predefined.",
+      "groups": [
+        {
+          "id": "lc-user-management",
+          "name": "User Management",
+          "description": "Account sign-in, registration and user data.",
+          "isShared": false
+        },
+        {
+          "id": "lc-purchase-management",
+          "name": "Purchase Management",
+          "description": "Shopping cart, order history and purchase logic.",
+          "isShared": false
+        },
+        {
+          "id": "lc-shared-library",
+          "name": "Shared Library",
+          "description": "Infrastructure intentionally shared by several groups.",
+          "isShared": true
+        }
+      ],
+      "components": [
+        {
+          "id": "rc-login",
+          "name": "Login.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/Login.js",
+          "type": "JavaScript module",
+          "description": "Handles user sign-in requests."
+        },
+        {
+          "id": "rc-register",
+          "name": "Register.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/Register.js",
+          "type": "JavaScript module",
+          "description": "Handles new account registration."
+        },
+        {
+          "id": "rc-user-service",
+          "name": "UserService.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/UserService.js",
+          "type": "JavaScript module",
+          "description": "User account logic used by sign-in and registration."
+        },
+        {
+          "id": "rc-cart-validator",
+          "name": "CartValidator.js",
+          "groupId": "lc-user-management",
+          "path": "src/features/user-management/CartValidator.js",
+          "type": "JavaScript module",
+          "description": "Validates cart contents."
+        },
+        {
+          "id": "rc-cart",
+          "name": "Cart.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/Cart.js",
+          "type": "JavaScript module",
+          "description": "Manages the shopping cart."
+        },
+        {
+          "id": "rc-history",
+          "name": "History.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/History.js",
+          "type": "JavaScript module",
+          "description": "Shows past orders."
+        },
+        {
+          "id": "rc-cart-service",
+          "name": "CartService.js",
+          "groupId": "lc-purchase-management",
+          "path": "src/features/purchase-management/CartService.js",
+          "type": "JavaScript module",
+          "description": "Cart and order logic."
+        },
+        {
+          "id": "rc-db-connection",
+          "name": "DBConnection.js",
+          "groupId": "lc-shared-library",
+          "path": "src/features/shared/DBConnection.js",
+          "type": "JavaScript module",
+          "description": "Shared database access."
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "dep-login-user-service",
+          "sourceId": "rc-login",
+          "targetId": "rc-user-service",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/user-management/Login.js",
+            "line": 1,
+            "statement": "import { UserService } from './UserService.js';"
+          }
+        },
+        {
+          "id": "dep-register-user-service",
+          "sourceId": "rc-register",
+          "targetId": "rc-user-service",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/user-management/Register.js",
+            "line": 1,
+            "statement": "import { UserService } from './UserService.js';"
+          }
+        },
+        {
+          "id": "dep-cart-cart-service",
+          "sourceId": "rc-cart",
+          "targetId": "rc-cart-service",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/purchase-management/Cart.js",
+            "line": 1,
+            "statement": "import { CartService } from './CartService.js';"
+          }
+        },
+        {
+          "id": "dep-history-cart-service",
+          "sourceId": "rc-history",
+          "targetId": "rc-cart-service",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/purchase-management/History.js",
+            "line": 1,
+            "statement": "import { CartService } from './CartService.js';"
+          }
+        },
+        {
+          "id": "dep-user-service-db-connection",
+          "sourceId": "rc-user-service",
+          "targetId": "rc-db-connection",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/user-management/UserService.js",
+            "line": 1,
+            "statement": "import { DBConnection } from '../shared/DBConnection.js';"
+          }
+        },
+        {
+          "id": "dep-cart-service-db-connection",
+          "sourceId": "rc-cart-service",
+          "targetId": "rc-db-connection",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/purchase-management/CartService.js",
+            "line": 1,
+            "statement": "import { DBConnection } from '../shared/DBConnection.js';"
+          }
+        },
+        {
+          "id": "dep-cart-validator-cart-service",
+          "sourceId": "rc-cart-validator",
+          "targetId": "rc-cart-service",
+          "evidence": {
+            "kind": "import",
+            "file": "src/features/user-management/CartValidator.js",
+            "line": 1,
+            "statement": "import { CartService } from '../purchase-management/CartService.js';"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arch-library-system-planned",
+      "projectId": "library-system",
+      "type": "planned",
+      "demoKey": null,
+      "notes": "Empty planned design.",
+      "groups": [],
+      "components": [],
+      "dependencies": []
+    }
+  ]
+}

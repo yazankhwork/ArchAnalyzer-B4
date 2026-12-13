@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens for the approved dark interface.
+ * Each --color-* token becomes a Tailwind utility (bg-panel, text-muted,
+ * border-line, ...).
+ *
+ * Provenance:
+ *   [spec]     value stated in the Final Design Specification, page 15
+ *              ("#0b1120 background, #172033 panels, blue controls,
+ *              muted slate text, group colors")
+ *   [inferred] closest practical value read from the wireframes on pages
+ *              2-9; the spec notes the wireframes are reconstructions,
+ *              not pixel-exact exports
+ *
+ * Contrast (WCAG 2.x, approximate): body text, muted text, links, scores and
+ * the destructive red all exceed 4.5:1 on both --color-app and --color-panel;
+ * white on --color-primary is about 5.2:1 and on --color-active about 6.7:1.
+ */
+@theme {
+  /* Surfaces */
+  --color-app: #0b1120; /* [spec] main background; also input fields (pp. 2-3) */
+  --color-panel: #172033; /* [spec] panels, cards, auth card, inactive tabs */
+  --color-panel-raised: #1e293b; /* [inferred] hover/raised surface, one step above panel */
+  --color-line: #334155; /* [inferred] card, input and divider borders (pp. 2-4) */
+
+  /* Text */
+  --color-heading: #ffffff; /* [inferred] page and card headings */
+  --color-fg: #e2e8f0; /* [inferred] body text, table values (slate-200) */
+  --color-muted: #94a3b8; /* [inferred] "muted slate text": subtitles, labels (slate-400) */
+  --color-link: #60a5fa; /* [inferred] links, auth brand, dashboard card titles, findings count */
+
+  /* Primary controls and states */
+  --color-primary: #2563eb; /* [inferred] primary buttons (Sign in, Save & Analyze) */
+  --color-primary-hover: #1d4ed8; /* [inferred] hover for primary buttons */
+  --color-primary-fg: #ffffff; /* [inferred] text on primary/active */
+  --color-active: #1d4ed8; /* [inferred] active navigation pill (darker than buttons, pp. 4-9) */
+  --color-focus: #93c5fd; /* [inferred] focus ring; not shown in wireframes, chosen for contrast */
+
+  /* Logical component (group) colors: border, fill and label variants.
+     Canonical mapping: blue = User Management, purple = Purchase
+     Management, green = Shared Library (pp. 5-9). */
+  --color-group-blue: #60a5fa; /* [inferred] border */
+  --color-group-blue-fill: #1c2b45; /* [inferred] */
+  --color-group-blue-label: #93c5fd; /* [inferred] */
+  --color-group-purple: #a78bfa; /* [inferred] border */
+  --color-group-purple-fill: #2a2140; /* [inferred] */
+  --color-group-purple-label: #c4b5fd; /* [inferred] */
+  --color-group-cyan: #22d3ee; /* [added] border for a third ordinary group (new groups in the editor) */
+  --color-group-cyan-fill: #10303a; /* [added] */
+  --color-group-cyan-label: #67e8f9; /* [added] */
+  --color-group-green: #4ade80; /* [inferred] border */
+  --color-group-green-fill: #12302a; /* [inferred] */
+  --color-group-green-label: #86efac; /* [inferred] */
+
+  /* Graph elements */
+  --color-node: #334155; /* [inferred] individual component box fill */
+  --color-node-border: #64748b; /* [inferred] individual component box border */
+  --color-edge: #94a3b8; /* [inferred] default dependency arrow */
+
+  /* Highlighted (selected / finding-affected) component: amber */
+  --color-highlight: #fbbf24; /* [inferred] border, label and highlighted edge (CartValidator) */
+  --color-highlight-fill: #78350f; /* [inferred] box fill */
+
+  /* Score states */
+  --color-score-warn: #fbbf24; /* [inferred] yellow: 74/100, coupling (pp. 4, 6, 7) */
+  --color-score-good: #4ade80; /* [inferred] green: 88/100, cohesion, +14 (pp. 6, 7, 9) */
+
+  /* Destructive actions */
+  --color-danger: #f87171; /* [inferred] "Delete component" (p. 5) */
+
+  /* Warning notices (same yellow as --color-score-warn) */
+  --color-notice: #fbbf24;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-app);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-heading);
+  }
+
+  /* Visible keyboard focus everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Elements focused programmatically during route changes (headings, main)
+     are not interactive, so they do not need a focus ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Keyboard focus on diagram elements: outline the box of the focused item. */
+  svg .graph-item:focus {
+    outline: none;
+  }
+  svg .graph-item:focus-visible > rect,
+  svg .graph-item:focus-visible > line:last-of-type {
+    stroke: var(--color-focus);
+    stroke-width: 3;
+  }
+
+  dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+  }
+}

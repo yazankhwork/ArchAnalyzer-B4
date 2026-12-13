@@ -1,0 +1,53 @@
+{
+  "notice": "Demonstration data for the ArchAnalyzer HW1 prototype.",
+  "projects": [
+    {
+      "id": "online-store",
+      "name": "Online Store",
+      "description": "Main demonstration project: user management, purchasing and a shared database library.",
+      "status": "analyzed",
+      "detail": "full",
+      "origin": "demo",
+      "score": 74,
+      "plannedArchitectureId": "arch-online-store-planned",
+      "implementedArchitectureId": "arch-online-store-implemented",
+      "updatedAt": "2026-11-20T14:30:00.000Z"
+    },
+    {
+      "id": "student-portal",
+      "name": "Student Portal",
+      "description": "Summary demonstration project. Its detailed architecture is not included in this prototype.",
+      "status": "analyzed",
+      "detail": "summary",
+      "origin": "demo",
+      "score": 86,
+      "plannedArchitectureId": null,
+      "implementedArchitectureId": null,
+      "updatedAt": "2026-11-05T16:00:00.000Z"
+    },
+    {
+      "id": "booking-system",
+      "name": "Booking System",
+      "description": "Summary demonstration project. Its detailed architecture is not included in this prototype.",
+      "status": "analyzed",
+      "detail": "summary",
+      "origin": "demo",
+      "score": 68,
+      "plannedArchitectureId": null,
+      "implementedArchitectureId": null,
+      "updatedAt": "2026-10-30T12:15:00.000Z"
+    },
+    {
+      "id": "library-system",
+      "name": "Library System",
+      "description": "Draft design with an empty planned architecture, ready for the Architecture Editor.",
+      "status": "draft",
+      "detail": "full",
+      "origin": "demo",
+      "score": null,
+      "plannedArchitectureId": "arch-library-system-planned",
+      "implementedArchitectureId": null,
+      "updatedAt": "2026-11-25T11:00:00.000Z"
+    }
+  ]
+}
