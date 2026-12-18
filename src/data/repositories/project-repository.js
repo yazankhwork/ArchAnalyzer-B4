@@ -92,6 +92,15 @@ export function createProjectRepository({ fixtures, storage, now = () => new Dat
       return storage.available && lastSaveOk;
     },
 
+    /**
+     * true when changes exist only in memory: the last write or reset failed.
+     * Each write stores everything, so the next successful one clears this.
+     * Unlike `persisted`, it stays false while nothing has been changed.
+     */
+    get hasUnstoredChanges() {
+      return !lastSaveOk;
+    },
+
     list() {
       return copy(data.projects);
     },
@@ -197,8 +206,7 @@ export function createProjectRepository({ fixtures, storage, now = () => new Dat
     /** Restore the original demonstration projects. */
     reset() {
       data = fromFixtures();
-      storage.remove(PROJECTS_KEY);
-      lastSaveOk = true;
+      lastSaveOk = storage.remove(PROJECTS_KEY);
     },
   };
 

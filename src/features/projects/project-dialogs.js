@@ -3,7 +3,7 @@
  * Each dialog validates its form and hands clean values to a callback; the
  * controller (index.js) talks to the repository.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el, render } from '../../shared/components/dom.js';
 import { field, notice, setFieldErrors, textArea, textInput } from '../../shared/components/ui.js';
 import { confirmDialog, formDialog } from '../../shared/components/dialog.js';
 import { collectErrors, LIMITS, validateProjectName } from '../../shared/utils/validation.js';
@@ -45,11 +45,12 @@ function fileField({ id, label, accept, multiple }) {
       change: () => {
         const files = Array.from(input.files);
         if (files.length === 0) {
-          summary.replaceChildren('No file selected.');
+          render(summary, 'No file selected.');
           return;
         }
         const shown = files.slice(0, MAX_LISTED_FILES);
-        summary.replaceChildren(
+        render(
+          summary,
           el('p', { class: 'font-medium text-fg' }, `Selected: ${describeFiles(files)}`),
           el('ul', { class: 'mt-1 list-inside list-disc' }, shown.map((file) => el('li', {}, file.name))),
           files.length > shown.length && el('p', {}, `…and ${files.length - shown.length} more`),

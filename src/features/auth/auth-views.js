@@ -2,7 +2,7 @@
  * Login and Register forms (views only: no validation or storage here).
  * Layout follows spec pages 2-3.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import { button, field, LINK_CLASS, passwordInput, textInput } from '../../shared/components/ui.js';
 
 function heading(title, subtitle) {

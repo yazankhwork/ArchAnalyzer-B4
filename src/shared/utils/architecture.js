@@ -51,10 +51,6 @@ export function incomingDependencies(architecture, componentId) {
   return architecture.dependencies.filter((dependency) => dependency.targetId === componentId);
 }
 
-export function isEmptyArchitecture(architecture) {
-  return !architecture || (architecture.groups.length === 0 && architecture.components.length === 0);
-}
-
 /**
  * Return a copy with one component placed in another logical component.
  * Used for the predefined what-if relocation and the comparison example.

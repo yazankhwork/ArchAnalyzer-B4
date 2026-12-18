@@ -5,10 +5,11 @@
  * and re-renders the table. Project creation from uploaded files or an
  * imported diagram is simulated: a copy of the sample architecture is used.
  */
-import { render } from '../../shared/utils/dom.js';
+import { render } from '../../shared/components/dom.js';
 import { confirmDialog } from '../../shared/components/dialog.js';
+import { saveOutcome } from '../../shared/utils/persistence.js';
 import { dashboardView, projectTable } from './dashboard-view.js';
-import { filterProjects, openTarget, projectStats } from './project-list.js';
+import { filterProjects, openTarget, projectStats, stateAfterRemoval, stateAfterReset } from './project-list.js';
 import { confirmDeleteProject, openCreateProjectDialog, openRenameProjectDialog } from './project-dialogs.js';
 
 const SAMPLE_DEMO_KEY = 'online-store';
@@ -70,7 +71,8 @@ export function mount(container, ctx) {
           design: `Project "${project.name}" created. Start by adding a logical group.`,
         };
         const target = openTarget(project);
-        navigate(hrefFor(target.route, { id: project.id }, target.query).slice(1), { message: messages[kind] });
+        const { text, tone } = saveOutcome({ stored: !repo.hasUnstoredChanges, success: messages[kind], change: `The new project "${project.name}"` });
+        navigate(hrefFor(target.route, { id: project.id }, target.query).slice(1), { message: text, tone });
       },
     });
   }
@@ -82,7 +84,12 @@ export function mount(container, ctx) {
         repo.update(project.id, values);
         // Refresh the whole route so the header shows the new name too.
         refresh();
-        showMessage(`Project renamed to "${values.name}".`);
+        const { text, tone } = saveOutcome({
+          stored: !repo.hasUnstoredChanges,
+          success: `Project renamed to "${values.name}".`,
+          change: `The update to project "${values.name}"`,
+        });
+        showMessage(text, tone);
       },
     });
   }
@@ -90,12 +97,14 @@ export function mount(container, ctx) {
   async function remove(project) {
     if (!(await confirmDeleteProject(project))) return;
     repo.remove(project.id);
-    const { currentProjectId, simulation } = store.getState();
-    const nextSimulation = { ...simulation };
-    delete nextSimulation[project.id];
-    store.setState({ simulation: nextSimulation, currentProjectId: currentProjectId === project.id ? null : currentProjectId });
+    store.setState(stateAfterRemoval(store.getState(), project.id));
     refresh();
-    showMessage(`Project "${project.name}" was deleted.`);
+    const { text, tone } = saveOutcome({
+      stored: !repo.hasUnstoredChanges,
+      success: `Project "${project.name}" was deleted.`,
+      change: `The deletion of project "${project.name}"`,
+    });
+    showMessage(text, tone);
   }
 
   async function resetDemoData() {
@@ -107,9 +116,14 @@ export function mount(container, ctx) {
     });
     if (!confirmed) return;
     repo.reset();
-    store.setState({ simulation: {}, currentProjectId: null });
+    store.setState(stateAfterReset());
     refresh();
-    showMessage('Demonstration data was reset.');
+    const { text, tone } = saveOutcome({
+      stored: !repo.hasUnstoredChanges,
+      success: 'Demonstration data was reset.',
+      change: 'The reset of the demonstration data',
+    });
+    showMessage(text, tone);
   }
 
   renderPage();

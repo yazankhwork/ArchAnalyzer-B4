@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { diskFetch, memoryStorage, readFixtures, response } from './helpers.js';
+import { diskFetch, memoryStorage, readFixtures, response, switchableStorage } from './helpers.js';
 import { createStorage, STORAGE_PREFIX } from '../src/data/repositories/storage.js';
 import { FixtureLoadError, fixtureUrl, loadFixtures } from '../src/data/repositories/fixture-loader.js';
 import { createProjectRepository, PROJECTS_KEY } from '../src/data/repositories/project-repository.js';
@@ -38,6 +38,24 @@ describe('storage', () => {
     assert.equal(none.readJSON('archanalyzer-b4:x'), null);
     assert.equal(none.writeJSON('archanalyzer-b4:x', 1), false);
     assert.equal(createStorage(memoryStorage({}, { failWrites: true })).writeJSON('archanalyzer-b4:x', 1), false);
+  });
+
+  it('remove() returns true when the value is gone, also when there was none or no storage', () => {
+    const storage = createStorage(memoryStorage({ 'archanalyzer-b4:x': '1' }));
+    assert.equal(storage.remove('archanalyzer-b4:x'), true);
+    assert.equal(storage.readJSON('archanalyzer-b4:x'), null);
+    assert.equal(storage.remove('archanalyzer-b4:x'), true);
+    assert.equal(createStorage(null).remove('archanalyzer-b4:x'), true);
+  });
+
+  it('remove() returns false when storage refuses, and never touches other applications', () => {
+    const { backend, control } = switchableStorage();
+    const storage = createStorage(backend);
+    storage.writeJSON('archanalyzer-b4:x', 1);
+    control.refuseRemoval = true;
+    assert.equal(storage.remove('archanalyzer-b4:x'), false);
+    assert.equal(storage.readJSON('archanalyzer-b4:x'), 1);
+    assert.throws(() => storage.remove('other-app'), /archanalyzer-b4:/);
   });
 });
 

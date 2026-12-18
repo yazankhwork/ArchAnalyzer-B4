@@ -1,6 +1,7 @@
 /**
- * Search, filter, sort and summary counts for the project list (pure
- * functions, used by the dashboard controller and the tests).
+ * Search, filter, sort and summary counts for the project list, and the
+ * shared state left after a delete or reset (pure functions, used by the
+ * dashboard controller and the tests).
  */
 export const STATUS_FILTERS = Object.freeze([
   { value: 'all', label: 'All statuses' },
@@ -54,6 +55,24 @@ export function openTarget(project) {
     return { route: 'analysis', query: { model: 'implemented' } };
   }
   return { route: 'editor', query: {} };
+}
+
+/**
+ * Store patch after deleting a project: forget its simulation, its unsaved
+ * editor work and, if it was open, the current project. The input is not changed.
+ */
+export function stateAfterRemoval({ simulation, editorDrafts, currentProjectId }, projectId) {
+  const without = (entries) => Object.fromEntries(Object.entries(entries).filter(([id]) => id !== projectId));
+  return {
+    simulation: without(simulation),
+    editorDrafts: without(editorDrafts),
+    currentProjectId: currentProjectId === projectId ? null : currentProjectId,
+  };
+}
+
+/** Store patch after "Reset demo data": nothing from the previous projects is kept. */
+export function stateAfterReset() {
+  return { simulation: {}, editorDrafts: {}, currentProjectId: null };
 }
 
 /** "3 files, 12.4 KB" */

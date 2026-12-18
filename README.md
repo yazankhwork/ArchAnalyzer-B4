@@ -89,7 +89,7 @@ any folder, including a nested path, without server configuration.
 | `#/projects/:id/analysis?model=planned\|implemented` | Architecture Analysis |
 | `#/projects/:id/recommendations` | Architecture Improvement Center |
 | `#/projects/:id/recommendations/:findingId` | Finding Explorer (inside the Improvement Center) |
-| `#/projects/:id/simulation?mode=…` | Proposed Architecture & Simulation |
+| `#/projects/:id/simulation?mode=…` | Architecture Comparison & Simulation (*Proposed Architecture* tab) |
 
 Project routes require a signed-in session and an existing project. Unknown
 addresses show *Page not found*, and unknown projects show *Project not
@@ -125,28 +125,32 @@ src/
     recommendations/           Improvement Center and Finding Explorer
     simulation/                Proposed model, comparison modes
   shared/
-    components/                UI primitives, dialogs, menu, SVG graph + layout
-    utils/                     Safe DOM helpers, validation, architecture helpers
+    components/                Safe DOM helpers (dom.js), UI primitives, dialogs, menu,
+                               SVG graph + layout
+    utils/                     Pure functions without DOM: validation, architecture
+                               helpers, save-result messages
   styles/main.css              Tailwind import and design tokens
 tests/                         node:test suites (*.test.js)
-docs/architecture/             Data model, repositories, functional mapping
 ```
 
-### Dependency rules (checked by `tests/import-rules.test.js`)
+Architecture documentation and diagrams are kept outside this repository.
+
+### Dependency rules
+
+Checked by `tests/import-rules.test.js` and `tests/shared-boundaries.test.js`:
 
 - The application core reaches features only through their `index.js`.
 - Features do not import each other or the data layer. Repositories reach
   features through `ctx.repositories`.
 - `shared/utils` does not import `shared/components`, and shared code never
   imports features.
+- `shared/utils` uses no DOM, and the pure modules (editor model, simulation
+  model, finding filters, project list, graph layout) never reach the DOM
+  helpers, not even indirectly.
 - The data layer does not import the app, features or UI components.
 - There are no circular imports.
 
 ## Data and persistence
-
-Details are in [docs/architecture/data-model.md](docs/architecture/data-model.md),
-[docs/architecture/repositories.md](docs/architecture/repositories.md) and
-[docs/architecture/functional-mapping.md](docs/architecture/functional-mapping.md).
 
 - The JSON fixtures are loaded once at startup, relative to the page's base
   path.
@@ -157,7 +161,9 @@ Details are in [docs/architecture/data-model.md](docs/architecture/data-model.md
   and `clear()` is never called.
 - **Never stored:** passwords, hashes, tokens, uploaded file contents. For a
   simulated upload, only the number of selected files is kept.
-- If storage is unavailable, changes stay in memory and a notice is shown.
+- If storage is unavailable, changes stay in memory and a notice is shown. If
+  a later save fails (for example, storage is full), the app says that the
+  change was not saved and the editor shows *Not saved in this browser*.
   Invalid saved data is ignored and the fixtures are used.
 
 ## Testing
@@ -169,8 +175,9 @@ npm test
 The app tests cover the router and guards, store, layout model, DOM helpers,
 fixture integrity and canonical values, storage, repositories, validation,
 the editor model (including undo/redo), feature logic (filters, simulation,
-graph layout) and import rules. Rendering in a browser is not tested
-automatically.
+graph layout), failed saves, the dashboard and editor controllers on a
+simulated DOM, and import rules. `npm test` does not render the app in a real
+browser.
 
 ## Known prototype limitations
 
@@ -183,5 +190,8 @@ automatically.
   predefined values for the Online Store sample.
 - The real architecture analysis engine (dependency extraction and metric
   calculation) is deferred to future development.
+- A project that was analyzed and then edited keeps its earlier score on the
+  dashboard. Whether an edit should clear the score is an open product
+  decision.
 - The editor uses forms and selects. Components cannot be dragged.
 - Data lives only in the browser's storage.

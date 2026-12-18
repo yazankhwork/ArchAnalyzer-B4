@@ -2,7 +2,7 @@
  * Small drop-down menu (for example "More" on a project row, or the user
  * menu in the header). Closes on selection, Escape or a click outside.
  */
-import { el } from '../utils/dom.js';
+import { el } from './dom.js';
 
 let menuCounter = 0;
 

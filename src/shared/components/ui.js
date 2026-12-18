@@ -3,7 +3,7 @@
  * notices and empty states. They know nothing about specific features, so
  * every screen looks and behaves the same way.
  */
-import { el } from '../utils/dom.js';
+import { el } from './dom.js';
 
 const BUTTON_VARIANTS = {
   primary: 'bg-primary text-primary-fg hover:bg-primary-hover',

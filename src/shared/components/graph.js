@@ -14,7 +14,7 @@
  *   onSelect     (type, id) => void; when given, elements are focusable buttons
  *   placeLast    component IDs drawn on their own bottom row (see graph-layout.js)
  */
-import { el, svg } from '../utils/dom.js';
+import { el, svg } from './dom.js';
 import { LAYOUT, computeGraphLayout, edgePoints } from './graph-layout.js';
 
 // Complete class names (not built from parts) so Tailwind can find them.

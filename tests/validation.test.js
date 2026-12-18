@@ -2,8 +2,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { DESCRIPTION_MAX, PROJECT_NAME_MAX } from '../src/data/repositories/project-repository.js';
 import {
   collectErrors,
+  LIMITS,
   validateElementName,
   validateEmail,
   validateFullName,
@@ -61,6 +63,17 @@ describe('names', () => {
   });
   it('treats markup in names as plain text (rendering always uses text nodes)', () => {
     assert.equal(validateProjectName('<img src=x onerror=alert(1)>'), '');
+  });
+});
+
+describe('limits shared with the project repository', () => {
+  it('the form and the repository allow the same project name length', () => {
+    assert.ok(Number.isInteger(PROJECT_NAME_MAX));
+    assert.equal(LIMITS.nameMax, PROJECT_NAME_MAX);
+  });
+  it('the form and the repository allow the same description length', () => {
+    assert.ok(Number.isInteger(DESCRIPTION_MAX));
+    assert.equal(LIMITS.descriptionMax, DESCRIPTION_MAX);
   });
 });
 

@@ -3,7 +3,7 @@
  * panel and the "add" dialogs' fields. Views only build the UI and report
  * actions through the `on` callbacks.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import {
   badge,
   button,
@@ -30,15 +30,21 @@ import { LIMITS } from '../../shared/utils/validation.js';
 
 const TOOL = 'px-3!';
 
-export function editorHeader({ dirty }) {
+/** unstored: saved changes exist only in memory because browser storage refused them. */
+function saveBadge(dirty, unstored) {
+  if (dirty) return badge('Unsaved changes', 'medium');
+  return unstored ? badge('Not saved in this browser', 'high') : badge('All changes saved', 'good');
+}
+
+export function editorHeader({ dirty, unstored }) {
   return pageHeader({
     title: 'Architecture Editor',
     subtitle: 'Planned architecture / editable design model',
-    actions: [dirty ? badge('Unsaved changes', 'medium') : badge('All changes saved', 'good')],
+    actions: [saveBadge(dirty, unstored)],
   });
 }
 
-export function editorToolbar({ architecture, canUndo, canRedo, dirty, on }) {
+export function editorToolbar({ architecture, canUndo, canRedo, dirty, unstored, on }) {
   return el(
     'div',
     { role: 'toolbar', 'aria-label': 'Editor tools', class: 'flex flex-wrap items-center gap-2' },
@@ -63,7 +69,7 @@ export function editorToolbar({ architecture, canUndo, canRedo, dirty, on }) {
     button('Redo', { class: TOOL, onClick: on.redo, disabled: !canRedo, 'data-focus-key': 'tool:redo' }),
     el('span', { class: 'flex-1' }),
     dirty && button('Discard changes', { variant: 'ghost', class: TOOL, onClick: on.discard }),
-    button('Save', { class: TOOL, onClick: on.save, disabled: !dirty, 'data-focus-key': 'tool:save' }),
+    button('Save', { class: TOOL, onClick: on.save, disabled: !dirty && !unstored, 'data-focus-key': 'tool:save' }),
     button('Save & Analyze', { variant: 'primary', onClick: on.saveAndAnalyze, 'data-focus-key': 'tool:analyze' }),
   );
 }

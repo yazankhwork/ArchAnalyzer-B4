@@ -63,13 +63,15 @@ export function createStorage(backend) {
       }
     },
 
+    /** @returns {boolean} false only if storage refused to remove the value */
     remove(key) {
       checkKey(key);
-      if (!backend) return;
+      if (!backend) return true;
       try {
         backend.removeItem(key);
+        return true;
       } catch {
-        // Ignore: nothing else to do if storage refuses.
+        return false;
       }
     },
   };

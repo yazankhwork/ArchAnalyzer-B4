@@ -7,7 +7,7 @@
  * approach with a what-if preview stores the improvement in the shared state
  * and navigates to the simulation (no direct import of that feature).
  */
-import { el, render, renderKeepingFocus } from '../../shared/utils/dom.js';
+import { el, render, renderKeepingFocus } from '../../shared/components/dom.js';
 import { emptyState, linkButton, notice, pageHeader, segmentedControl } from '../../shared/components/ui.js';
 import { DEFAULT_FINDING_FILTERS, estimatedPotential, filterFindings, findingCategories } from './finding-filters.js';
 import { filterBar, findingList, overviewSummary } from './overview-view.js';

@@ -6,10 +6,11 @@
  * project repository. The implemented model is never changed here.
  * Unsaved work is kept in the store while the user visits other tabs.
  */
-import { el, renderKeepingFocus } from '../../shared/utils/dom.js';
+import { el, renderKeepingFocus } from '../../shared/components/dom.js';
 import { button, emptyState, linkButton, notice, setFieldErrors } from '../../shared/components/ui.js';
 import { confirmDialog, formDialog } from '../../shared/components/dialog.js';
 import { findComponent } from '../../shared/utils/architecture.js';
+import { saveOutcome } from '../../shared/utils/persistence.js';
 import * as model from './editor-model.js';
 import {
   componentDialogFields,
@@ -72,6 +73,9 @@ export function mount(container, ctx) {
     history = { ...history, present: saved };
     rememberDraft();
   }
+
+  const plannedSaveOutcome = () =>
+    saveOutcome({ stored: !repo.hasUnstoredChanges, success: 'Planned architecture saved.', change: 'The planned architecture' });
 
   const on = {
     select(type, id) {
@@ -191,25 +195,29 @@ export function mount(container, ctx) {
     save() {
       save();
       renderAll();
-      showMessage('Planned architecture saved.');
+      const { text, tone } = plannedSaveOutcome();
+      showMessage(text, tone);
     },
     saveAndAnalyze() {
       save();
       // Draft projects become "analyzed" only when predefined results exist for the model.
       const sampleScore = repositories.demo.forArchitecture(saved)?.baseline.score ?? null;
       if (project.status === 'draft' && sampleScore !== null) repo.setAnalysis(project.id, { status: 'analyzed', score: sampleScore });
-      navigate(hrefFor('analysis', { id: project.id }, { model: 'planned' }).slice(1), { message: 'Planned architecture saved.' });
+      const { text, tone } = plannedSaveOutcome();
+      navigate(hrefFor('analysis', { id: project.id }, { model: 'planned' }).slice(1), { message: text, tone });
     },
   };
 
   function renderAll() {
     const architecture = current();
+    const dirty = isDirty();
+    const unstored = repo.hasUnstoredChanges;
     renderKeepingFocus(
       container,
       el(
         'div',
         { class: 'space-y-5' },
-        editorHeader({ dirty: isDirty() }),
+        editorHeader({ dirty, unstored }),
         architecture.demoKey &&
           notice(
             project.origin === 'import'
@@ -217,7 +225,7 @@ export function mount(container, ctx) {
               : 'This is the sample planned architecture. Editing it removes its predefined analysis results; Undo restores them.',
             'demo',
           ),
-        editorToolbar({ architecture, canUndo: history.past.length > 0, canRedo: history.future.length > 0, dirty: isDirty(), on }),
+        editorToolbar({ architecture, canUndo: history.past.length > 0, canRedo: history.future.length > 0, dirty, unstored, on }),
         el(
           'div',
           { class: 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]' },
@@ -271,7 +279,12 @@ function renderMissingPlanned(container, { project, repositories, hrefFor, refre
               const dependencies = implemented.dependencies.map((d) => ({ ...d, evidence: null }));
               repo.savePlanned(project.id, { ...implemented, dependencies, notes: 'Planned design copied from the implemented model.' });
               refresh();
-              showMessage('Planned design created from a copy of the implemented model.');
+              const { text, tone } = saveOutcome({
+                stored: !repo.hasUnstoredChanges,
+                success: 'Planned design created from a copy of the implemented model.',
+                change: 'The planned design copied from the implemented model',
+              });
+              showMessage(text, tone);
             },
           }),
       ],

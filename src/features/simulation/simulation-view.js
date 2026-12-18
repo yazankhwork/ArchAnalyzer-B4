@@ -1,7 +1,7 @@
 /**
  * Architecture Comparison & Simulation views (spec page 9).
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import { badge, button, card, dataTable, formatScore, illustrativeTag, metricCard, scoreTone, sectionTitle, segmentedControl } from '../../shared/components/ui.js';
 import { graphLegend, renderArchitectureGraph } from '../../shared/components/graph.js';
 import { componentName, groupName } from '../../shared/utils/architecture.js';

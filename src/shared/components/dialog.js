@@ -2,7 +2,7 @@
  * Modal dialogs built on the native <dialog> element, which already provides
  * focus trapping, the Escape key and a backdrop.
  */
-import { el } from '../utils/dom.js';
+import { el } from './dom.js';
 import { button } from './ui.js';
 
 let dialogCounter = 0;

@@ -64,6 +64,25 @@ export function memoryStorage(initial = {}, { failWrites = false } = {}) {
   };
 }
 
+/**
+ * Storage that can be made to fail during a test:
+ * control.failing refuses writes, control.refuseRemoval refuses removals.
+ */
+export function switchableStorage() {
+  const backend = memoryStorage();
+  const { setItem, removeItem } = backend;
+  const control = { failing: false, refuseRemoval: false };
+  backend.setItem = (key, value) => {
+    if (control.failing) throw new Error('QuotaExceededError');
+    setItem(key, value);
+  };
+  backend.removeItem = (key) => {
+    if (control.refuseRemoval) throw new Error('SecurityError');
+    removeItem(key);
+  };
+  return { backend, control };
+}
+
 /** Test-only structural counts, used to check that the predefined values match the graphs. */
 export function countDependencies(architecture) {
   const groupOf = Object.fromEntries(architecture.components.map((c) => [c.id, c.groupId]));

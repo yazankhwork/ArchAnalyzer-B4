@@ -8,8 +8,6 @@ import { createProjectRepository } from './project-repository.js';
 import { createSessionRepository } from './session-repository.js';
 import { createDemoAnalysisRepository } from './demo-analysis-repository.js';
 
-export { FixtureLoadError } from './fixture-loader.js';
-
 /**
  * @param {object} [options]
  * @param {Function} [options.fetchFn]

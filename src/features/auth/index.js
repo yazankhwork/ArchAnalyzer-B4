@@ -5,7 +5,7 @@
  * the session repository. Passwords are checked for format only and are never
  * stored or sent anywhere.
  */
-import { el, render } from '../../shared/utils/dom.js';
+import { el, render } from '../../shared/components/dom.js';
 import { button, setFieldErrors } from '../../shared/components/ui.js';
 import { openDialog } from '../../shared/components/dialog.js';
 import {
@@ -51,7 +51,7 @@ export function mount(container, { route, repositories, store, navigate, hrefFor
           });
           if (!setFieldErrors(form, errors)) return;
           const user = repositories.session.register({ fullName: values.fullName, email: values.email });
-          startSession(user, `Account created. Welcome, ${user.name}! (Demonstration account: only your name and email are kept in this browser.)`);
+          startSession(user, `Account created. Welcome, ${user.name}! (Demonstration account: your password is never stored.)`);
         },
       }),
     );

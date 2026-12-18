@@ -3,7 +3,7 @@
  * Source evidence is shown only for the implemented model and is labelled
  * as demonstration content; the planned model shows structural evidence.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import { button, card, dataTable, illustrativeTag, linkButton, sectionTitle, severityBadge, textLink, SEVERITY_LABELS } from '../../shared/components/ui.js';
 import { graphLegend, renderArchitectureGraph } from '../../shared/components/graph.js';
 import { componentName, findComponent, findDependency, groupName } from '../../shared/utils/architecture.js';

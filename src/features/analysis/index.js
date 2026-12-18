@@ -7,7 +7,7 @@
  * results exist for the model (for example after editing it), the screen
  * says that evaluation will come with the future analysis engine.
  */
-import { el, renderKeepingFocus } from '../../shared/utils/dom.js';
+import { el, renderKeepingFocus } from '../../shared/components/dom.js';
 import { componentName } from '../../shared/utils/architecture.js';
 import { emptyState, formatScore, linkButton, metricCard, notice, pageHeader, scoreTone } from '../../shared/components/ui.js';
 import {

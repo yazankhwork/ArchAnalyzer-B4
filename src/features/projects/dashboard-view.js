@@ -2,7 +2,7 @@
  * Project Dashboard view ("My Projects", spec page 4). Renders what it is
  * given and reports user actions through callbacks.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import {
   badge,
   button,

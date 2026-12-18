@@ -10,7 +10,7 @@
  * active feature mounts. Both contain <main id="main-content">, the skip-link
  * target, and a live region (#app-messages) for status messages.
  */
-import { el, render } from '../shared/utils/dom.js';
+import { el, render } from '../shared/components/dom.js';
 import { menuButton } from '../shared/components/menu.js';
 import { button, notice, textLink } from '../shared/components/ui.js';
 
@@ -47,11 +47,6 @@ export function buildNavItems({ projectId = null, activeKey = null, hrefFor }) {
     }
     return { key: item.key, label: item.label, active: item.key === activeKey, available, href };
   });
-}
-
-/** "Online Store / Demo User" (spec pages 4-9). */
-export function contextLabel({ projectName = null, userName = null } = {}) {
-  return `${projectName ?? 'No project selected'} / ${userName ?? 'Not signed in'}`;
 }
 
 const TAB_BASE = 'inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium';

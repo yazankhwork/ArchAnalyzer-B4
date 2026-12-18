@@ -1,9 +1,9 @@
 // Tests for the DOM-free parts of layout.js: the navigation model and the
-// context label. Rendering, focus and styling need real browser checks.
+// brand name. Rendering, focus and styling need real browser checks.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { APP_NAME, MAIN_NAV, buildNavItems, contextLabel } from '../src/app/layout.js';
+import { APP_NAME, MAIN_NAV, buildNavItems } from '../src/app/layout.js';
 import { ROUTES, hrefFor, matchRoute } from '../src/app/router.js';
 
 describe('main navigation model', () => {
@@ -74,14 +74,5 @@ describe('main navigation model', () => {
 describe('header context and brand', () => {
   it('uses the brand "ArchAnalyzer" without a suffix', () => {
     assert.equal(APP_NAME, 'ArchAnalyzer');
-  });
-
-  it('shows honest labels when there is no project or session', () => {
-    assert.equal(contextLabel(), 'No project selected / Not signed in');
-  });
-
-  it('shows the project name and the user name (spec pp. 4-9)', () => {
-    assert.equal(contextLabel({ projectName: 'Online Store', userName: 'Demo User' }), 'Online Store / Demo User');
-    assert.equal(contextLabel({ userName: 'Demo User' }), 'No project selected / Demo User');
   });
 });

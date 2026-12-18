@@ -3,7 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isSafeUrl } from '../src/shared/utils/dom.js';
+import { isSafeUrl } from '../src/shared/components/dom.js';
 
 describe('isSafeUrl: allowed', () => {
   const allowed = [

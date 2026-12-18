@@ -2,7 +2,7 @@
  * Architecture Improvement Center overview (spec page 7): summary tiles,
  * filter bar and the full-width list of findings.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import {
   button,
   emptyState,

@@ -2,7 +2,7 @@
  * Architecture Analysis views (spec page 6). All scores, per-group values
  * and dependency types come from the predefined demonstration dataset.
  */
-import { el } from '../../shared/utils/dom.js';
+import { el } from '../../shared/components/dom.js';
 import {
   button,
   card,

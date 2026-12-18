@@ -6,7 +6,7 @@
  * temporary proposed model with simulation-model.js. Stored models are never
  * changed. All scores and metrics are predefined demonstration values.
  */
-import { el, render, renderKeepingFocus } from '../../shared/utils/dom.js';
+import { el, render, renderKeepingFocus } from '../../shared/components/dom.js';
 import { button, card, emptyState, linkButton, metricCard, notice, pageHeader, sectionTitle, dataTable } from '../../shared/components/ui.js';
 import { componentName, withComponentMoved } from '../../shared/utils/architecture.js';
 import { buildProposed, findingOutcomes, normalizeMode } from './simulation-model.js';
