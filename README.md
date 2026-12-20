@@ -14,6 +14,11 @@ and has no backend. It shows how a user would:
   Center and the Finding Explorer;
 - simulate a proposed change and compare architectures side by side.
 
+The interface has a light mode (the default) and a dark mode. The *Dark mode*
+/ *Light mode* button is in the header and under the sign-in and registration
+forms. Switching keeps unsaved work on the page, and the choice is remembered
+in this browser. The operating system's preference is not used.
+
 **Analysis results are predefined demonstration data.** The prototype does not
 read or parse source code, does not extract dependencies and does not compute
 scores. Results are shown only for the sample Online Store architecture. For
@@ -98,7 +103,7 @@ found*.
 ## Project structure
 
 ```text
-index.html                     SPA entry point
+index.html                     SPA entry point; applies a saved dark mode early
 vite.config.js                 Vite + Tailwind, relative base path
 public/data/                   Demonstration JSON (copied into dist/data/)
   projects.json                Four sample projects
@@ -116,6 +121,7 @@ src/
     project-repository.js      Projects and their architectures (persisted)
     session-repository.js      Demonstration session (name and email only)
     demo-analysis-repository.js  Predefined results, keyed by demoKey
+    theme-repository.js        Light or dark mode (persisted)
     index.js                   initializeRepositories()
   features/                    One package per feature; index.js = controller
     auth/                      Login, Register
@@ -129,7 +135,7 @@ src/
                                SVG graph + layout
     utils/                     Pure functions without DOM: validation, architecture
                                helpers, save-result messages
-  styles/main.css              Tailwind import and design tokens
+  styles/main.css              Tailwind import, light and dark design tokens
 tests/                         node:test suites (*.test.js)
 ```
 
@@ -157,13 +163,18 @@ Checked by `tests/import-rules.test.js` and `tests/shared-boundaries.test.js`:
 - **LocalStorage keys:** `archanalyzer-b4:projects` holds projects and saved
   planned models. `archanalyzer-b4:demo-account` holds the registered name
   and email. `archanalyzer-b4:session` holds the session (in LocalStorage
-  with *Remember me*, otherwise in SessionStorage). No other key is touched,
-  and `clear()` is never called.
+  with *Remember me*, otherwise in SessionStorage). `archanalyzer-b4:theme`
+  holds the light or dark mode; signing out and *Reset demo data* keep it. At
+  startup, `archanalyzer-b4:probe` is written and removed at once to test
+  whether storage works. No other key is touched, and `clear()` is never
+  called.
 - **Never stored:** passwords, hashes, tokens, uploaded file contents. For a
   simulated upload, only the number of selected files is kept.
 - If storage is unavailable, changes stay in memory and a notice is shown. If
   a later save fails (for example, storage is full), the app says that the
   change was not saved and the editor shows *Not saved in this browser*.
+  The light or dark mode is the exception: if it cannot be saved, no message
+  is shown and the choice lasts until the page is closed.
   Invalid saved data is ignored and the fixtures are used.
 
 ## Testing
@@ -176,8 +187,8 @@ The app tests cover the router and guards, store, layout model, DOM helpers,
 fixture integrity and canonical values, storage, repositories, validation,
 the editor model (including undo/redo), feature logic (filters, simulation,
 graph layout), failed saves, the dashboard and editor controllers on a
-simulated DOM, and import rules. `npm test` does not render the app in a real
-browser.
+simulated DOM, light and dark mode (including color contrast), and import
+rules. `npm test` does not render the app in a real browser.
 
 ## Known prototype limitations
 

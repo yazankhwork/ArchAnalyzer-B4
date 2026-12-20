@@ -8,7 +8,8 @@
  *
  * Each layout renders into the root element and returns the outlet where the
  * active feature mounts. Both contain <main id="main-content">, the skip-link
- * target, and a live region (#app-messages) for status messages.
+ * target, a live region (#app-messages) for status messages, and the button
+ * that switches between light and dark mode.
  */
 import { el, render } from '../shared/components/dom.js';
 import { menuButton } from '../shared/components/menu.js';
@@ -111,11 +112,41 @@ export function showMessage(text, tone = 'success') {
   area.replaceChildren(messageNotice({ text, tone }));
 }
 
+const THEME_SWITCH = {
+  light: { next: 'dark', text: 'Dark mode', name: 'Switch to dark mode' },
+  dark: { next: 'light', text: 'Light mode', name: 'Switch to light mode' },
+};
+
+/**
+ * Button that switches the colour mode; it shows the mode it switches to.
+ * It updates its own text, so the page is not rendered again and the focus,
+ * open menus and anything the user typed stay as they are.
+ * @param {{theme?: 'light'|'dark', onToggleTheme?: (next: 'light'|'dark') => void}} options
+ * @returns {HTMLButtonElement}
+ */
+export function themeToggle({ theme = 'light', onToggleTheme }) {
+  let current = theme;
+  const toggle = button(THEME_SWITCH[current].text, {
+    class: 'px-2.5! py-1! text-xs!',
+    'aria-label': THEME_SWITCH[current].name,
+    'data-keeps-menus-open': true,
+    onClick: () => {
+      const { next } = THEME_SWITCH[current];
+      onToggleTheme?.(next);
+      current = next;
+      toggle.textContent = THEME_SWITCH[current].text;
+      toggle.setAttribute('aria-label', THEME_SWITCH[current].name);
+    },
+  });
+  return toggle;
+}
+
 /**
  * @param {HTMLElement} root
+ * @param {{state?: object, onToggleTheme?: Function}} [ctx]
  * @returns {HTMLElement} outlet for the feature
  */
-export function renderAuthLayout(root, { state } = {}) {
+export function renderAuthLayout(root, { state, onToggleTheme } = {}) {
   const outlet = el('div', { class: 'rounded-xl bg-panel p-6 sm:p-8' });
   render(
     root,
@@ -129,6 +160,7 @@ export function renderAuthLayout(root, { state } = {}) {
         messageArea(state?.flash ? [state.flash] : []),
         outlet,
         el('p', { class: 'text-center text-xs text-muted' }, 'Prototype: demonstration sign-in only. No real accounts or passwords are stored.'),
+        el('div', { class: 'text-center' }, themeToggle({ theme: state?.theme, onToggleTheme })),
       ),
     ),
   );
@@ -137,10 +169,10 @@ export function renderAuthLayout(root, { state } = {}) {
 
 /**
  * @param {HTMLElement} root
- * @param {{match: object|null, state: object, hrefFor: Function, project: object|null, onSignOut: Function}} ctx
+ * @param {{match: object|null, state: object, hrefFor: Function, project: object|null, onSignOut: Function, onToggleTheme: Function}} ctx
  * @returns {HTMLElement} outlet for the feature
  */
-export function renderAppLayout(root, { match, state, hrefFor, project = null, onSignOut }) {
+export function renderAppLayout(root, { match, state, hrefFor, project = null, onSignOut, onToggleTheme }) {
   const projectId = project?.id ?? null;
   const activeKey = match?.route?.nav ?? null;
   const items = buildNavItems({ projectId, activeKey, hrefFor });
@@ -168,7 +200,7 @@ export function renderAppLayout(root, { match, state, hrefFor, project = null, o
           el('a', { href: hrefFor('projects'), class: 'rounded-md text-xl font-bold text-heading' }, APP_NAME),
           el(
             'div',
-            { class: 'flex items-center gap-1 text-sm text-muted' },
+            { class: 'flex flex-wrap items-center gap-1 text-sm text-muted' },
             el('span', { class: 'sr-only' }, 'Current context: '),
             el('span', {}, `${project?.name ?? 'No project selected'} /`),
             userName
@@ -179,6 +211,7 @@ export function renderAppLayout(root, { match, state, hrefFor, project = null, o
                   items: [{ label: 'Sign out', onSelect: onSignOut }],
                 })
               : el('span', {}, 'Not signed in'),
+            el('div', { class: 'ml-2' }, themeToggle({ theme: state?.theme, onToggleTheme })),
           ),
         ),
         el(

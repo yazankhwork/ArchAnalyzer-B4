@@ -7,6 +7,7 @@ import { createStorage, detectBrowserStorage } from './storage.js';
 import { createProjectRepository } from './project-repository.js';
 import { createSessionRepository } from './session-repository.js';
 import { createDemoAnalysisRepository } from './demo-analysis-repository.js';
+import { createThemeRepository } from './theme-repository.js';
 
 /**
  * @param {object} [options]
@@ -32,5 +33,6 @@ export async function initializeRepositories({
     projects: createProjectRepository({ fixtures, storage: local }),
     session: createSessionRepository({ local, session }),
     demo: createDemoAnalysisRepository(fixtures.datasets),
+    theme: createThemeRepository({ storage: local }),
   };
 }

@@ -24,6 +24,8 @@ export const INITIAL_STATE = Object.freeze({
   editorDrafts: Object.freeze({}),
   /** false when LocalStorage cannot be used (changes last until the tab closes). */
   storageAvailable: true,
+  /** Colour mode: 'light' or 'dark'. */
+  theme: 'light',
 });
 
 export function createStore(initialState = INITIAL_STATE) {

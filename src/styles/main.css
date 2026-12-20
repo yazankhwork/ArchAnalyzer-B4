@@ -1,28 +1,104 @@
 @import "tailwindcss";
 
 /*
- * Design tokens for the approved dark interface.
+ * Design tokens for the light and dark interface.
  * Each --color-* token becomes a Tailwind utility (bg-panel, text-muted,
- * border-line, ...).
+ * border-line, ...). Components use only these utilities, so the mode is
+ * switched here and nowhere else: <html data-theme="dark"> selects dark.
  *
- * Provenance:
+ * Light is the owner's approved default since 2026-12-20. Dark is the
+ * original palette of the Final Design Specification and keeps its values,
+ * except those marked [contrast].
+ *
+ * Provenance of the dark values:
  *   [spec]     value stated in the Final Design Specification, page 15
  *              ("#0b1120 background, #172033 panels, blue controls,
  *              muted slate text, group colors")
  *   [inferred] closest practical value read from the wireframes on pages
  *              2-9; the spec notes the wireframes are reconstructions,
  *              not pixel-exact exports
+ *   [added]    not in the specification
+ *   [contrast] lightened or added on 2026-12-20 to reach 3:1
+ * The light values were chosen to keep the same meaning (blue controls, slate
+ * text, the same group colors) and are not in the specification.
  *
- * Contrast (WCAG 2.x, approximate): body text, muted text, links, scores and
- * the destructive red all exceed 4.5:1 on both --color-app and --color-panel;
- * white on --color-primary is about 5.2:1 and on --color-active about 6.7:1.
+ * Contrast (WCAG 2.x): text colors are chosen for at least 4.5:1 on the
+ * surfaces, group fills and 10% tints they are used on; arrows, the focus
+ * ring, group and component borders, control borders and checked boxes for at
+ * least 3:1 against the surface around them. --color-line (dividers and the
+ * borders of cards, menus and tags) is below 3:1 in both modes: do not use it
+ * for controls. Two exceptions, identified by their text: the project creation
+ * cards use --color-line, and danger buttons (delete, discard, reset) have a
+ * softer border.
+ * Check the ratios again when changing a token.
  */
+
+/* Light (default) */
 @theme {
+  /* Surfaces */
+  --color-app: #e9eef5; /* main background and input fields; index.html repeats it as theme-color */
+  --color-panel: #ffffff;
+  --color-panel-raised: #f1f5f9;
+  --color-line: #b4c0cf;
+
+  /* Text */
+  --color-heading: #0f172a;
+  --color-fg: #1e293b;
+  --color-muted: #475569;
+  --color-link: #1d4ed8;
+
+  /* Primary controls and states */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-fg: #ffffff;
+  --color-active: #1d4ed8;
+  --color-focus: #1d4ed8;
+  --color-control: #78869a; /* border of input fields, selects and secondary buttons */
+  --color-control-checked: #2563eb; /* ticked checkboxes and radio buttons */
+
+  /* Logical component (group) colors: border, fill and label variants */
+  --color-group-blue: #3b82f6;
+  --color-group-blue-fill: #e8f1fe;
+  --color-group-blue-label: #1e40af;
+  --color-group-purple: #8b5cf6;
+  --color-group-purple-fill: #f1ecfe;
+  --color-group-purple-label: #5b21b6;
+  --color-group-cyan: #0891b2;
+  --color-group-cyan-fill: #e0f7fb;
+  --color-group-cyan-label: #155e75;
+  --color-group-green: #15803d;
+  --color-group-green-fill: #e6f7ec;
+  --color-group-green-label: #166534;
+
+  /* Graph elements */
+  --color-node: #ffffff;
+  --color-node-border: #64748b;
+  --color-edge: #64748b;
+
+  /* Highlighted (selected / finding-affected) component: amber */
+  --color-highlight: #a84d08;
+  --color-highlight-fill: #fdeeb0;
+
+  /* Score states */
+  --color-score-warn: #92400e;
+  --color-score-good: #166534;
+
+  /* Destructive actions */
+  --color-danger: #b91c1c;
+
+  /* Warning notices (same amber as --color-score-warn) */
+  --color-notice: #92400e;
+}
+
+/* Dark. Outside every layer, so it always wins over the defaults above. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
   /* Surfaces */
   --color-app: #0b1120; /* [spec] main background; also input fields (pp. 2-3) */
   --color-panel: #172033; /* [spec] panels, cards, auth card, inactive tabs */
   --color-panel-raised: #1e293b; /* [inferred] hover/raised surface, one step above panel */
-  --color-line: #334155; /* [inferred] card, input and divider borders (pp. 2-4) */
+  --color-line: #334155; /* [inferred] card and divider borders (pp. 2-4) */
 
   /* Text */
   --color-heading: #ffffff; /* [inferred] page and card headings */
@@ -36,6 +112,8 @@
   --color-primary-fg: #ffffff; /* [inferred] text on primary/active */
   --color-active: #1d4ed8; /* [inferred] active navigation pill (darker than buttons, pp. 4-9) */
   --color-focus: #93c5fd; /* [inferred] focus ring; not shown in wireframes, chosen for contrast */
+  --color-control: #66768d; /* [contrast] border of input fields, selects and secondary buttons */
+  --color-control-checked: #3576ef; /* [contrast] ticked checkboxes and radio buttons, also on tinted rows */
 
   /* Logical component (group) colors: border, fill and label variants.
      Canonical mapping: blue = User Management, purple = Purchase
@@ -55,7 +133,7 @@
 
   /* Graph elements */
   --color-node: #334155; /* [inferred] individual component box fill */
-  --color-node-border: #64748b; /* [inferred] individual component box border */
+  --color-node-border: #697990; /* [contrast] individual component box border; was #64748b [inferred] */
   --color-edge: #94a3b8; /* [inferred] default dependency arrow */
 
   /* Highlighted (selected / finding-affected) component: amber */
@@ -75,7 +153,7 @@
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -102,17 +180,21 @@
     outline: none;
   }
 
-  /* Keyboard focus on diagram elements: outline the box of the focused item. */
+  /* Diagram elements show the keyboard focus on their box or line instead. */
   svg .graph-item:focus {
     outline: none;
   }
-  svg .graph-item:focus-visible > rect,
-  svg .graph-item:focus-visible > line:last-of-type {
-    stroke: var(--color-focus);
-    stroke-width: 3;
-  }
 
+  /* The same dimming in both modes: the dialog itself uses the panel tokens. */
   dialog::backdrop {
     background-color: rgb(0 0 0 / 0.6);
   }
+}
+
+/* Keyboard focus on diagram elements. Outside every layer, so it wins over
+   the stroke utilities of the diagram. */
+svg .graph-item:focus-visible > rect,
+svg .graph-item:focus-visible > line:last-of-type {
+  stroke: var(--color-focus);
+  stroke-width: 3;
 }

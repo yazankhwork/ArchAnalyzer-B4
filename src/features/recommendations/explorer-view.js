@@ -128,7 +128,7 @@ export function approachesCard({ finding, selectedId, onSelect }) {
               name: 'approach',
               value: approach.id,
               checked: approach.id === selectedId,
-              class: 'mt-1 accent-primary',
+              class: 'mt-1 accent-control-checked',
               'data-focus-key': `approach:${approach.id}`,
               on: { change: () => onSelect(approach.id) },
             }),

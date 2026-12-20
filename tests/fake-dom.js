@@ -77,21 +77,40 @@ export class FakeElement extends FakeNode {
     return this.attributes.get(name) ?? null;
   }
 
+  hasAttribute(name) {
+    return this.attributes.has(name);
+  }
+
   removeAttribute(name) {
     this.attributes.delete(name);
+  }
+
+  get hidden() {
+    return this.attributes.has('hidden');
+  }
+
+  set hidden(value) {
+    if (value) this.attributes.set('hidden', '');
+    else this.attributes.delete('hidden');
   }
 
   addEventListener(type, listener) {
     this.listeners.push({ type, listener });
   }
 
-  /** Dispatch an event; it bubbles like in browsers ("close" does not). */
-  fire(type) {
+  /**
+   * Dispatch an event: first the document's capture listeners, then bubbling like in browsers ("close" does not).
+   * @returns {boolean} false if a listener called preventDefault(), like dispatchEvent()
+   */
+  fire(type, init = {}) {
     let stopped = false;
-    const event = { type, target: this, preventDefault() {}, stopPropagation: () => (stopped = true) };
+    let prevented = false;
+    const event = { ...init, type, target: this, preventDefault: () => (prevented = true), stopPropagation: () => (stopped = true) };
+    if (this.isConnected) for (const entry of document.captureListeners.filter((l) => l.type === type)) entry.listener(event);
     for (let node = this; node && !stopped; node = type === 'close' ? null : node.parentNode) {
       for (const entry of node.listeners.filter((l) => l.type === type)) entry.listener(event);
     }
+    return !prevented;
   }
 
   get disabled() {
@@ -110,10 +129,15 @@ export class FakeElement extends FakeNode {
   matches(selector) {
     return selector.split(',').some((part) => {
       const [, tag, name, value] =
-        /^(?:([a-z]+)|\[([a-z-]+)(?:="([^"]*)")?\])$/.exec(part.trim()) ?? assert.fail(`fake DOM: unsupported selector ${part}`);
+        /^(?:([a-z][a-z0-9]*)|\[([a-z-]+)(?:="([^"]*)")?\])$/.exec(part.trim()) ?? assert.fail(`fake DOM: unsupported selector ${part}`);
       if (tag) return this.tag === tag;
       return value === undefined ? this.attributes.has(name) : this.getAttribute(name) === value;
     });
+  }
+
+  closest(selector) {
+    for (let node = this; node; node = node.parentNode) if (node.matches(selector)) return node;
+    return null;
   }
 
   querySelectorAll(selector) {
@@ -196,8 +220,15 @@ export function installFakeDom() {
     createElement: (tag) => new FakeElement(tag),
     createElementNS: (_namespace, tag) => new FakeElement(tag),
     createTextNode: (data) => new FakeText(data),
-    // Only used by menus, to close on a click outside.
-    addEventListener() {},
-    removeEventListener() {},
+    getElementById: (id) => document.body.querySelector(`[id="${id}"]`),
+    // Only used by menus, to close on a click outside or Escape (in the capture phase).
+    captureListeners: [],
+    addEventListener(type, listener, capture) {
+      assert.equal(capture, true, 'fake DOM: only capture listeners are supported on document');
+      if (!this.captureListeners.some((l) => l.type === type && l.listener === listener)) this.captureListeners.push({ type, listener });
+    },
+    removeEventListener(type, listener) {
+      this.captureListeners = this.captureListeners.filter((l) => l.type !== type || l.listener !== listener);
+    },
   };
 }

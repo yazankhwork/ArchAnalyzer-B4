@@ -19,23 +19,25 @@ import { LAYOUT, computeGraphLayout, edgePoints } from './graph-layout.js';
 
 // Complete class names (not built from parts) so Tailwind can find them.
 const GROUP_STYLES = {
-  blue: { box: 'fill-group-blue-fill stroke-group-blue', label: 'fill-group-blue-label stroke-group-blue-fill' },
-  purple: { box: 'fill-group-purple-fill stroke-group-purple', label: 'fill-group-purple-label stroke-group-purple-fill' },
-  cyan: { box: 'fill-group-cyan-fill stroke-group-cyan', label: 'fill-group-cyan-label stroke-group-cyan-fill' },
-  green: { box: 'fill-group-green-fill stroke-group-green', label: 'fill-group-green-label stroke-group-green-fill' },
+  blue: { fill: 'fill-group-blue-fill', border: 'stroke-group-blue', label: 'fill-group-blue-label stroke-group-blue-fill' },
+  purple: { fill: 'fill-group-purple-fill', border: 'stroke-group-purple', label: 'fill-group-purple-label stroke-group-purple-fill' },
+  cyan: { fill: 'fill-group-cyan-fill', border: 'stroke-group-cyan', label: 'fill-group-cyan-label stroke-group-cyan-fill' },
+  green: { fill: 'fill-group-green-fill', border: 'stroke-group-green', label: 'fill-group-green-label stroke-group-green-fill' },
 };
 const ORDINARY_COLORS = ['blue', 'purple', 'cyan'];
 
 const NODE_STYLES = {
-  normal: { box: 'fill-node stroke-node-border', text: 'fill-fg' },
-  highlight: { box: 'fill-highlight-fill stroke-highlight', text: 'fill-highlight' },
-  changed: { box: 'fill-group-green-fill stroke-score-good', text: 'fill-score-good' },
+  normal: { fill: 'fill-node', border: 'stroke-node-border', text: 'fill-fg' },
+  highlight: { fill: 'fill-highlight-fill', border: 'stroke-highlight', text: 'fill-highlight' },
+  changed: { fill: 'fill-group-green-fill', border: 'stroke-score-good', text: 'fill-score-good' },
 };
 const EDGE_STYLES = {
   normal: { line: 'stroke-edge', head: 'fill-edge' },
   highlight: { line: 'stroke-highlight', head: 'fill-highlight' },
   changed: { line: 'stroke-score-good', head: 'fill-score-good' },
 };
+// Replaces the normal border or line class: with two stroke classes, their
+// order in the CSS would decide which colour is shown.
 const SELECTED_OUTLINE = 'stroke-focus';
 
 let diagramCounter = 0;
@@ -136,7 +138,7 @@ export function renderArchitectureGraph(architecture, options = {}) {
         width: box.width,
         height: box.height,
         rx: '10',
-        class: `${style.box} ${groupSelected ? SELECTED_OUTLINE : ''}`,
+        class: `${style.fill} ${groupSelected ? SELECTED_OUTLINE : style.border}`,
         'stroke-width': strong ? '3' : '1.5',
       }),
       memberCount === 0 &&
@@ -192,7 +194,7 @@ export function renderArchitectureGraph(architecture, options = {}) {
           width: box.width,
           height: box.height,
           rx: '6',
-          class: `${NODE_STYLES[kind].box} ${nodeSelected ? SELECTED_OUTLINE : ''}`,
+          class: `${NODE_STYLES[kind].fill} ${nodeSelected ? SELECTED_OUTLINE : NODE_STYLES[kind].border}`,
           'stroke-width': nodeSelected ? '3' : '1.5',
         }),
         svg(

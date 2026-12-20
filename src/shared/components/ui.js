@@ -7,7 +7,7 @@ import { el } from './dom.js';
 
 const BUTTON_VARIANTS = {
   primary: 'bg-primary text-primary-fg hover:bg-primary-hover',
-  secondary: 'border border-line bg-panel text-fg hover:bg-panel-raised',
+  secondary: 'border border-control bg-panel text-fg hover:bg-panel-raised',
   ghost: 'text-link hover:bg-panel-raised',
   danger: 'border border-danger/50 text-danger hover:bg-danger/10',
 };
@@ -131,7 +131,7 @@ export function emptyState({ title, message, actions = null }) {
 /* ---------- Form controls ---------- */
 
 export const INPUT_CLASS =
-  'w-full rounded-lg border border-line bg-app px-3 py-2.5 text-sm text-fg placeholder:text-muted aria-[invalid=true]:border-danger';
+  'w-full rounded-lg border border-control bg-app px-3 py-2.5 text-sm text-fg placeholder:text-muted aria-[invalid=true]:border-danger';
 
 export function textInput(attrs = {}) {
   return el('input', { type: 'text', class: INPUT_CLASS, ...attrs });

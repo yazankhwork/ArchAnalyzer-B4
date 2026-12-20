@@ -89,7 +89,7 @@ export function graphSection({ architecture, baseline, highlightMode, selected, 
             el(
               'select',
               {
-                class: 'rounded-lg border border-line bg-app px-2 py-1.5 text-sm text-fg',
+                class: 'rounded-lg border border-control bg-app px-2 py-1.5 text-sm text-fg',
                 'data-focus-key': 'highlight',
                 on: { change: (event) => onHighlight(event.target.value) },
               },

@@ -69,6 +69,25 @@ function signOut() {
   navigate('/login', { message: 'You have been signed out.' });
 }
 
+/** Show a colour mode. The colours themselves are tokens in main.css. */
+function applyTheme(theme) {
+  const page = document.documentElement;
+  page.dataset.theme = theme;
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
+  const background = getComputedStyle(page).getPropertyValue('--color-app').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+  store.setState({ theme });
+}
+
+/**
+ * Switch the colour mode without rendering the route again, so unsaved input
+ * is kept. If the choice cannot be saved, it lasts until the page is closed.
+ */
+function changeTheme(theme) {
+  repositories.theme.set(theme);
+  applyTheme(theme);
+}
+
 /** The project shown in the header: the route's project, or the last opened one. */
 function contextProject(match) {
   const id = match?.params?.id ?? store.getState().currentProjectId;
@@ -89,6 +108,7 @@ function onRoute(match) {
     hrefFor,
     project: contextProject(match),
     onSignOut: signOut,
+    onToggleTheme: changeTheme,
   });
   store.setState({ flash: null }); // a flash message is shown once
 
@@ -117,7 +137,14 @@ function onRoute(match) {
 function onNotFound(match) {
   store.setState({ route: null });
   runCleanup();
-  const outlet = renderAppLayout(root, { match: null, state: store.getState(), hrefFor, project: contextProject(null), onSignOut: signOut });
+  const outlet = renderAppLayout(root, {
+    match: null,
+    state: store.getState(),
+    hrefFor,
+    project: contextProject(null),
+    onSignOut: signOut,
+    onToggleTheme: changeTheme,
+  });
   renderNotFound(outlet, match, { hrefFor });
   afterRender('Page not found');
 }
@@ -154,7 +181,10 @@ document.querySelector('[data-skip-link]')?.addEventListener('click', (event) =>
   focusMain();
 });
 
-/** Load the demonstration data and the saved session, then start routing. */
+/**
+ * Load the demonstration data, the saved session and the colour mode, then
+ * start routing. Until then, the script in index.html has set the colours.
+ */
 async function boot() {
   renderLoading(root);
   try {
@@ -164,6 +194,10 @@ async function boot() {
     return;
   }
   store.setState({ session: repositories.session.getCurrent(), storageAvailable: repositories.storageAvailable });
+  // Full storage can still be readable: then keep the mode that the script in
+  // index.html found, because the repository cannot read it.
+  const shownTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  applyTheme(repositories.storageAvailable ? repositories.theme.get() : shownTheme);
   router.start();
 }
 

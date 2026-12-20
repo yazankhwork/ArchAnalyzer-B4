@@ -206,7 +206,7 @@ function groupPanel(architecture, group, on) {
       el(
         'label',
         { class: 'flex items-center gap-2 text-sm' },
-        el('input', { type: 'checkbox', name: 'isShared', checked: group.isShared, class: 'h-4 w-4 accent-primary', 'data-focus-key': 'panel:shared' }),
+        el('input', { type: 'checkbox', name: 'isShared', checked: group.isShared, class: 'h-4 w-4 accent-control-checked', 'data-focus-key': 'panel:shared' }),
         'Shared library (used intentionally by several groups)',
       ),
     ]),
@@ -282,7 +282,7 @@ export function groupDialogFields() {
     el(
       'label',
       { class: 'flex items-center gap-2 text-sm' },
-      el('input', { type: 'checkbox', name: 'isShared', class: 'h-4 w-4 accent-primary' }),
+      el('input', { type: 'checkbox', name: 'isShared', class: 'h-4 w-4 accent-control-checked' }),
       'Shared library',
     ),
   ];

@@ -1,6 +1,8 @@
 /**
  * Small drop-down menu (for example "More" on a project row, or the user
- * menu in the header). Closes on selection, Escape or a click outside.
+ * menu in the header). Closes on selection, Escape or a click outside, except
+ * on a control marked data-keeps-menus-open (it changes nothing on the page
+ * that the menu depends on).
  */
 import { el } from './dom.js';
 
@@ -62,8 +64,8 @@ export function menuButton({ label, ariaLabel, items, buttonClass = 'text-link h
           const index = entries.indexOf(document.activeElement);
           if (event.key === 'ArrowDown') entries[(index + 1) % entries.length].focus();
           else if (event.key === 'ArrowUp') entries[(index - 1 + entries.length) % entries.length].focus();
-          else if (event.key === 'Escape' || event.key === 'Tab') {
-            hide(event.key === 'Escape');
+          else if (event.key === 'Tab') {
+            hide();
             return;
           } else return;
           event.preventDefault();
@@ -74,7 +76,14 @@ export function menuButton({ label, ariaLabel, items, buttonClass = 'text-link h
   );
 
   function onOutside(event) {
+    if (event.target.closest?.('[data-keeps-menus-open]')) return;
     if (!wrapper.contains(event.target)) hide();
+  }
+
+  // On the document, because the focus can be outside the open menu (see
+  // data-keeps-menus-open).
+  function onEscape(event) {
+    if (event.key === 'Escape') hide(true);
   }
 
   function show() {
@@ -83,6 +92,7 @@ export function menuButton({ label, ariaLabel, items, buttonClass = 'text-link h
     trigger.setAttribute('aria-expanded', 'true');
     entries[0]?.focus();
     document.addEventListener('click', onOutside, true);
+    document.addEventListener('keydown', onEscape, true);
   }
 
   function hide(returnFocus = false) {
@@ -90,6 +100,7 @@ export function menuButton({ label, ariaLabel, items, buttonClass = 'text-link h
     list.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     document.removeEventListener('click', onOutside, true);
+    document.removeEventListener('keydown', onEscape, true);
     if (returnFocus && trigger.isConnected) trigger.focus();
   }
 

@@ -13,6 +13,7 @@ describe('createStore: initialization', () => {
       simulation: {},
       editorDrafts: {},
       storageAvailable: true,
+      theme: 'light',
     });
   });
 

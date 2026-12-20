@@ -7,8 +7,22 @@
       name="description"
       content="ArchAnalyzer - software architecture analysis and visualization platform prototype (Team B4, Braude College)."
     />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0b1120" />
+    <!-- Light is the default. theme-color repeats the color-app token of main.css. -->
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#e9eef5" />
+    <script>
+      // Apply a saved dark mode before the first paint, so the page does not
+      // flash. Key and format: src/data/repositories/theme-repository.js.
+      try {
+        if (localStorage.getItem('archanalyzer-b4:theme') === '"dark"') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#0b1120';
+        }
+      } catch {
+        // Storage is blocked: keep the light default.
+      }
+    </script>
     <link rel="icon" href="data:," />
     <title>ArchAnalyzer</title>
   </head>

@@ -34,7 +34,7 @@ export function loginView({ registerHref, onSubmit, onForgotPassword }) {
       el(
         'label',
         { class: 'inline-flex items-center gap-2 text-muted' },
-        el('input', { type: 'checkbox', name: 'remember', class: 'h-4 w-4 accent-primary' }),
+        el('input', { type: 'checkbox', name: 'remember', class: 'h-4 w-4 accent-control-checked' }),
         'Remember me',
       ),
       el('button', { type: 'button', class: LINK_CLASS, on: { click: onForgotPassword } }, 'Forgot password?'),

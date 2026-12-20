@@ -67,7 +67,7 @@ export function improvementsPanel({ dataset, selectedIds, onToggle, onReset }) {
               el('input', {
                 type: 'checkbox',
                 checked,
-                class: 'h-4 w-4 accent-primary',
+                class: 'h-4 w-4 accent-control-checked',
                 'data-focus-key': `improvement:${improvement.id}`,
                 on: { change: () => onToggle(improvement.id) },
               }),
