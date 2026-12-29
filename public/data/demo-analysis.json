@@ -1,0 +1,230 @@
+{
+  "notice": "Predefined demonstration results. No real analysis, scoring or recommendation engine produced these values.",
+  "datasets": {
+    "online-store": {
+      "label": "Online Store demonstration",
+      "baseline": {
+        "score": 74,
+        "cohesion": 72,
+        "coupling": 28,
+        "counts": { "groups": 3, "components": 8, "dependencies": 7, "internal": 4, "external": 3, "sharedGroups": 1 },
+        "groups": [
+          { "groupId": "lc-user-management", "components": 4, "internal": 2, "external": 2, "score": 62 },
+          { "groupId": "lc-purchase-management", "components": 3, "internal": 2, "external": 2, "score": 85 },
+          { "groupId": "lc-shared-library", "components": 1, "internal": 0, "external": 2, "score": 94 }
+        ],
+        "externalDependencyIds": [
+          "dep-user-service-db-connection",
+          "dep-cart-service-db-connection",
+          "dep-cart-validator-cart-service"
+        ],
+        "sharedDependencyIds": ["dep-user-service-db-connection", "dep-cart-service-db-connection"],
+        "findingComponentIds": ["rc-cart-validator"],
+        "findingDependencyIds": ["dep-cart-validator-cart-service"]
+      },
+      "comparison": {
+        "status": "match",
+        "summary": "The implemented model follows the planned design: the same 3 logical components, 8 components and 7 dependencies.",
+        "mismatchExample": {
+          "title": "Example: misplaced component",
+          "description": "Illustrates how a disagreement between the planned and implemented models will be reported. In this example the planned design places CartValidator.js in Purchase Management, while the implemented model places it in User Management.",
+          "plannedMove": { "componentId": "rc-cart-validator", "toGroupId": "lc-purchase-management" },
+          "differences": [
+            {
+              "componentId": "rc-cart-validator",
+              "planned": "Purchase Management",
+              "implemented": "User Management",
+              "note": "Same component, different logical component. Review whether the code or the plan should change."
+            }
+          ]
+        }
+      },
+      "findings": [
+        {
+          "id": "F001",
+          "title": "Potentially misplaced component",
+          "category": "Component placement",
+          "severity": "high",
+          "affectedLabel": "CartValidator.js",
+          "summary": "No internal links; one link to Purchase Management.",
+          "componentIds": ["rc-cart-validator"],
+          "groupIds": ["lc-user-management", "lc-purchase-management"],
+          "primaryComponentId": "rc-cart-validator",
+          "candidateGroupId": "lc-purchase-management",
+          "relatedDependencyIds": ["dep-cart-validator-cart-service"],
+          "stats": { "incoming": 0, "outgoing": 1, "internal": 0, "external": 1 },
+          "explanation": "CartValidator.js has no relationships inside User Management and one outgoing relationship to CartService.js in Purchase Management. Its apparent responsibility (validating cart contents) is purchase-related. Investigate whether its logical placement is appropriate.",
+          "structuralEvidence": [
+            "CartValidator.js: incoming 0, outgoing 1, internal 0, external 1.",
+            "CartValidator.js → CartService.js crosses from User Management to Purchase Management."
+          ],
+          "sourceEvidence": [
+            {
+              "file": "src/features/user-management/CartValidator.js",
+              "line": 1,
+              "statement": "import { CartService } from '../purchase-management/CartService.js';"
+            }
+          ],
+          "approaches": [
+            {
+              "id": "relocate",
+              "title": "Relocate CartValidator.js to Purchase Management",
+              "description": "The dependency on CartService.js is kept and becomes internal to Purchase Management.",
+              "improvementId": "relocate-cart-validator"
+            },
+            {
+              "id": "review",
+              "title": "Review its responsibilities",
+              "description": "Separate purchase-specific validation from any user-related logic before deciding where it belongs.",
+              "improvementId": null
+            },
+            {
+              "id": "retain",
+              "title": "Retain the current placement",
+              "description": "Keep it in User Management if this is an intentional design decision, and document the reason.",
+              "improvementId": null
+            }
+          ],
+          "benefits": [
+            "Purchase-related logic would be grouped together.",
+            "One fewer dependency crossing between logical components."
+          ],
+          "limitations": [
+            "Mock observation based on a simplified demonstration model, not a verified defect.",
+            "Relocating affects both groups; check other code that relies on CartValidator.js.",
+            "Related to F002: the two describe the same structural fact and must not be counted as two defects."
+          ],
+          "impact": {
+            "scoreBefore": 74,
+            "scoreAfter": 88,
+            "details": ["Internal dependencies: 4 → 5", "External dependencies: 3 → 2", "CartValidator.js external links: 1 → 0"]
+          },
+          "relatedFindingIds": ["F002"]
+        },
+        {
+          "id": "F002",
+          "title": "Low internal connectivity",
+          "category": "Internal connectivity",
+          "severity": "medium",
+          "affectedLabel": "User Management",
+          "summary": "One member has no internal dependency relationships.",
+          "componentIds": ["rc-cart-validator"],
+          "groupIds": ["lc-user-management"],
+          "primaryComponentId": "rc-cart-validator",
+          "candidateGroupId": null,
+          "relatedDependencyIds": ["dep-login-user-service", "dep-register-user-service"],
+          "stats": { "incoming": 0, "outgoing": 1, "internal": 0, "external": 1 },
+          "explanation": "User Management has 4 components and 2 internal dependencies, and CartValidator.js takes part in neither of them. This is an illustrative observation, not the output of a cohesion formula.",
+          "structuralEvidence": [
+            "User Management: 4 components, 2 internal dependencies.",
+            "CartValidator.js: 0 internal relationships."
+          ],
+          "sourceEvidence": [],
+          "approaches": [
+            {
+              "id": "review-membership",
+              "title": "Review whether CartValidator.js belongs to this group",
+              "description": "See F001. Relocating it would leave User Management with members that are all connected.",
+              "improvementId": "relocate-cart-validator"
+            },
+            {
+              "id": "accept",
+              "title": "Accept the current structure",
+              "description": "Keep the group as it is if it is intentionally broad.",
+              "improvementId": null
+            }
+          ],
+          "benefits": ["A more focused User Management group that is easier to understand and maintain."],
+          "limitations": [
+            "Describes the same structural fact as F001 from the group's perspective.",
+            "Needs reassessment after any change to User Management."
+          ],
+          "impact": {
+            "scoreBefore": 74,
+            "scoreAfter": null,
+            "details": ["Requires reassessment after the CartValidator.js relocation."]
+          },
+          "relatedFindingIds": ["F001"]
+        },
+        {
+          "id": "F003",
+          "title": "Shared dependency observation",
+          "category": "Shared dependency",
+          "severity": "low",
+          "affectedLabel": "UserService.js / DBConnection.js",
+          "summary": "Verify intentional shared-library boundary; not automatically a defect.",
+          "componentIds": ["rc-db-connection", "rc-user-service", "rc-cart-service"],
+          "groupIds": ["lc-shared-library"],
+          "primaryComponentId": "rc-db-connection",
+          "candidateGroupId": null,
+          "relatedDependencyIds": ["dep-user-service-db-connection", "dep-cart-service-db-connection"],
+          "stats": { "incoming": 2, "outgoing": 0, "internal": 0, "external": 2 },
+          "explanation": "DBConnection.js in the Shared Library is used by UserService.js (User Management) and CartService.js (Purchase Management). Using a shared library from several groups is often intentional. Verify that this shared boundary is intended.",
+          "structuralEvidence": [
+            "UserService.js → DBConnection.js and CartService.js → DBConnection.js are external dependencies into a shared group."
+          ],
+          "sourceEvidence": [
+            {
+              "file": "src/features/user-management/UserService.js",
+              "line": 1,
+              "statement": "import { DBConnection } from '../shared/DBConnection.js';"
+            },
+            {
+              "file": "src/features/purchase-management/CartService.js",
+              "line": 1,
+              "statement": "import { DBConnection } from '../shared/DBConnection.js';"
+            }
+          ],
+          "approaches": [
+            {
+              "id": "confirm",
+              "title": "Confirm the shared boundary is intentional",
+              "description": "DBConnection.js is expected to be shared infrastructure.",
+              "improvementId": null
+            },
+            {
+              "id": "keep-small",
+              "title": "Keep the shared library small and stable",
+              "description": "Avoid adding feature-specific logic to the shared group.",
+              "improvementId": null
+            }
+          ],
+          "benefits": ["Clear, intentional infrastructure boundaries."],
+          "limitations": ["Observation only: shared-library usage is not classified as a defect."],
+          "impact": { "scoreBefore": 74, "scoreAfter": null, "details": ["No structural change proposed."] },
+          "relatedFindingIds": []
+        }
+      ],
+      "improvements": [
+        {
+          "id": "relocate-cart-validator",
+          "title": "Relocate CartValidator.js",
+          "description": "Move CartValidator.js from User Management to Purchase Management.",
+          "findingIds": ["F001", "F002"],
+          "move": {
+            "componentId": "rc-cart-validator",
+            "fromGroupId": "lc-user-management",
+            "toGroupId": "lc-purchase-management"
+          },
+          "result": {
+            "score": 88,
+            "cohesion": 80,
+            "coupling": 20,
+            "counts": { "groups": 3, "components": 8, "dependencies": 7, "internal": 5, "external": 2, "sharedGroups": 1 },
+            "groups": [
+              { "groupId": "lc-user-management", "components": 3, "internal": 2, "external": 1, "score": 78 },
+              { "groupId": "lc-purchase-management", "components": 4, "internal": 3, "external": 1, "score": 90 },
+              { "groupId": "lc-shared-library", "components": 1, "internal": 0, "external": 2, "score": 94 }
+            ],
+            "externalDependencyIds": ["dep-user-service-db-connection", "dep-cart-service-db-connection"]
+          },
+          "findingOutcomes": [
+            { "findingId": "F001", "status": "resolved", "note": "Resolved in this demonstration: CartValidator.js now sits with CartService.js." },
+            { "findingId": "F002", "status": "reassess", "note": "Requires reassessment: User Management changed." },
+            { "findingId": "F003", "status": "unchanged", "note": "Unchanged: the shared DBConnection.js boundary remains and is not a defect." }
+          ]
+        }
+      ]
+    }
+  }
+}
