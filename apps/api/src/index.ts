@@ -1,18 +1,16 @@
-﻿import http from "node:http";
+﻿import { buildApp } from "./app.js";
 
 const port = Number(process.env.PORT ?? 4000);
 
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true, service: "archanalyzer-api" }));
-    return;
+async function start() {
+  const app = await buildApp();
+
+  try {
+    await app.listen({ port, host: "0.0.0.0" });
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
   }
+}
 
-  res.writeHead(404, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ error: "Not found" }));
-});
-
-server.listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
-});
+start();
