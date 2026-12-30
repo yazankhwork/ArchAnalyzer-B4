@@ -40,6 +40,7 @@ export const completeInput: SourceInput = {
   ],
   skipped: [],
   withheld: [],
+  settingsFiles: [],
   listing: 'complete',
 };
 
@@ -137,6 +138,7 @@ export const skippedFileInput: SourceInput = {
     { path: 'src/main.ts', kind: 'file', reason: 'too-large' },
   ],
   withheld: [],
+  settingsFiles: [],
   listing: 'complete',
 };
 export const skippedFileAnalysis: SourceAnalysis = {
@@ -194,6 +196,7 @@ export const incompleteInput: SourceInput = {
     { path: 'src/styles.css', kind: 'file', reason: 'unsupported-type' },
   ],
   withheld: [{ folder: 'src/config', count: 1 }],
+  settingsFiles: [],
   listing: 'complete',
 };
 

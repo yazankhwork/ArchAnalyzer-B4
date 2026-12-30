@@ -10,13 +10,13 @@ const SEVERAL = 'unverified: Several files match, and tools would choose differe
 const OUTSIDE = 'unverified: The target is outside of the project';
 const FORM = 'unverified: This form of import is not supported yet';
 const SETTINGS = 'unverified: It can be a package or a file of the project, depending on project settings';
-const PACKAGE_JSON = 'unverified: The folder has its own package.json, which is not read yet';
+const PACKAGE_JSON = 'unverified: The folder has its own package.json, which could not be read';
 const CASE = 'unverified: A file exists, but its name differs in upper and lower case';
 const OTHER_ENDING = 'unverified: Only a file with another ending exists, which may be the target';
 
 const project = (files, rest = {}) => ({
   files: Object.entries(files).map(([path, text]) => ({ path, text })),
-  skipped: [], withheld: [], listing: 'complete', ...rest,
+  skipped: [], withheld: [], settingsFiles: [], listing: 'complete', ...rest,
 });
 const resolve = (input) => resolveImports(input, parseSource(input));
 const short = (t) => (t.kind === 'unresolved' ? `${t.status}: ${t.reason}` : t.kind === 'internal' ? t.path : `${t.kind} ${t.name}`);
@@ -69,6 +69,7 @@ test('in TypeScript, an ending such as .js can mean the source file', () => {
   for (const [written, real] of [['a.js', 'a.ts'], ['a.js', 'a.tsx'], ['a.jsx', 'a.tsx'], ['a.mjs', 'a.mts'], ['a.cjs', 'a.cts'], ['a.js', 'a.d.ts'], ['a.ts', 'a.d.ts'], ['a.mts', 'a.d.mts'], ['a.cts', 'a.d.cts']])
     assert.equal(target(`./${written}`, [`src/app/${real}`]), `src/app/${real}`);
   // Tools disagree about these.
+  assert.equal(target('./a.ts', ['src/app/a.tsx', 'src/app/a.d.ts']), SEVERAL);
   for (const [written, real] of [['a.js', 'a.jsx'], ['a.ts', 'a.tsx'], ['a.ts', 'a.js'], ['a.mts', 'a.mjs']]) assert.equal(target(`./${written}`, [`src/app/${real}`]), OTHER_ENDING);
   assert.equal(target('./a.jsx', ['src/app/a.ts', 'src/app/a.d.ts']), 'src/app/a.ts');
   assert.equal(target('./a.ts', ['src/app/a.css.ts']), NO_FILE);
@@ -153,7 +154,7 @@ test('a similar file prevents the status missing', () => {
   assert.equal(target('./button', ['src/app/button.tsx', 'src/app/button.ios.tsx']), 'src/app/button.tsx');
   assert.equal(target('./Panel', [], skippedFile('src/app/panel.vue')), OTHER_ENDING);
   assert.equal(target('./Button', ['src/app/button.ios.tsx']), OTHER_ENDING);
-  assert.equal(target('./Menu', ['src/app/menu/package.json']), PACKAGE_JSON);
+  assert.equal(target('./Menu', ['src/app/menu/package.json']), CASE);
   assert.equal(target('../Generated/x', [], { skipped: [{ path: 'src/generated', kind: 'folder', reason: 'build-output' }] }), 'unverified: The target is inside a skipped folder');
   assert.equal(target('./caf\u00e9', ['src/app/cafe\u0301.ts']), CASE);
 });
@@ -249,11 +250,11 @@ test('the same project gives the same result, in any order of the lists', () => 
   assert.deepEqual(resolveImports({ ...input, files: input.files.toReversed(), skipped: input.skipped.toReversed() }, files), resolveImports(input, files));
 });
 
-test('the resolver only calculates: no disk, network, compiler or other module', () => {
+test('the resolver only calculates: no disk or network. Only the settings use the compiler', () => {
   const folder = new URL('../src/resolution/', import.meta.url);
   for (const name of readdirSync(folder)) {
     const text = readFileSync(new URL(name, folder), 'utf8');
-    for (const [, from] of text.matchAll(/ from '([^']+)'/g)) assert.match(from, /^(\.\/[a-z-]+\.ts|@archanalyzer\/contracts)$/);
-    assert.doesNotMatch(text, /\b(import|require|fetch|eval|Function)\(|\bprocess\.|globalThis/);
+    for (const [, from] of text.matchAll(/ from '([^']+)'/g)) assert.match(from, name === 'typescript-settings.ts' ? /^(\.\/[a-z-]+\.ts|@archanalyzer\/contracts|typescript)$/ : /^(\.\/[a-z-]+\.ts|@archanalyzer\/contracts)$/);
+    assert.doesNotMatch(text, /\b(import|require|fetch|eval|Function)\(|\bprocess\.|globalThis|\bts\.sys\b/);
   }
 });

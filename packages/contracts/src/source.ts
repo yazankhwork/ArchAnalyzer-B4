@@ -36,6 +36,14 @@ export interface SourceInput {
   files: SourceFile[];
   skipped: SkippedEntry[];
   withheld: WithheldFiles[];
+  /**
+   * Proposed addition P11: every `package.json`, and every `.json` file whose name starts with
+   * `tsconfig` or `jsconfig`. They are read as plain data and never kept. They are not in `files`,
+   * because they are not source code, and a readable one is not in `skipped`.
+   * Every such file of the project is here or in `skipped`, also if the listing is `partial`.
+   * Otherwise the engine cannot know that an import has another meaning.
+   */
+  settingsFiles: SourceFile[];
   /** `partial`: the project contains files that this input does not mention. */
   listing: 'complete' | 'partial';
 }

@@ -18,7 +18,7 @@ type Keeps<New, Agreed> = Same<New, Agreed> extends true
 
 // Every agreed field still exists with the agreed type. Additional fields are allowed.
 export type KeepsPlan = [
-  Assert<Same<C.SourceInput, Plan.SourceInput>>,
+  Assert<Keeps<C.SourceInput, Plan.SourceInput>>,
   Assert<Same<C.UnresolvedImport, Plan.UnresolvedImport>>,
   Assert<Same<C.Coverage, Plan.Coverage>>,
   Assert<Same<C.FormulaError, Plan.FormulaError>>,
