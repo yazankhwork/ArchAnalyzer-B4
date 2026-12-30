@@ -4,6 +4,7 @@ import cookie from "@fastify/cookie";
 import { loadAppConfig, type AppConfig } from "./config.js";
 import { pool } from "./db/pool.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { projectRoutes } from "./modules/projects/projects.routes.js";
 
 export async function buildApp(config: AppConfig = loadAppConfig()) {
   const app = Fastify({ logger: true, trustProxy: config.trustProxy });
@@ -30,6 +31,7 @@ export async function buildApp(config: AppConfig = loadAppConfig()) {
   await app.register(cors, {
     origin: config.corsOrigins,
     credentials: true,
+    methods: ["GET", "HEAD", "POST", "PATCH", "DELETE"],
   });
 
   await app.register(cookie);
@@ -57,6 +59,7 @@ export async function buildApp(config: AppConfig = loadAppConfig()) {
   app.get("/health", healthHandler);
 
   await app.register(authRoutes, { cookieSecure: config.cookieSecure });
+  await app.register(projectRoutes);
 
   return app;
 }

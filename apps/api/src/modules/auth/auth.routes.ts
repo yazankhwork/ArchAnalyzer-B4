@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import rateLimit from "@fastify/rate-limit";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { pool } from "../../db/pool.js";
+import { getSessionUser, hashToken, SESSION_COOKIE_NAME } from "./session.js";
 
-const SESSION_COOKIE_NAME = "archanalyzer_session";
 const SESSION_TTL_DAYS = 7;
 const BCRYPT_ROUNDS = 10;
 const BCRYPT_MAX_BYTES = 72;
@@ -52,10 +52,6 @@ interface AuthRoutesOptions {
   cookieSecure: boolean;
 }
 
-function hashToken(token: string) {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
 async function createSession(userId: string) {
   const token = crypto.randomBytes(32).toString("hex");
   const tokenHash = hashToken(token);
@@ -71,22 +67,6 @@ async function createSession(userId: string) {
   );
 
   return { token, expiresAt };
-}
-
-async function getSessionUser(request: FastifyRequest) {
-  const token = request.cookies?.[SESSION_COOKIE_NAME];
-  if (!token) return null;
-
-  const tokenHash = hashToken(token);
-  const result = await pool.query(
-    `SELECT u.id, u.email, u.name, u.created_at
-     FROM sessions s
-     JOIN users u ON u.id = s.user_id
-     WHERE s.token_hash = $1 AND s.expires_at > NOW()`,
-    [tokenHash]
-  );
-
-  return result.rows[0] ?? null;
 }
 
 export async function authRoutes(app: FastifyInstance, options: AuthRoutesOptions) {

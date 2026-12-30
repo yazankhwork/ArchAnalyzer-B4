@@ -2,27 +2,21 @@ import "./setup-env.js";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildApp } from "../src/app.js";
 import { loadAppConfig } from "../src/config.js";
 import { pool } from "../src/db/pool.js";
-import { runMigrations } from "../src/db/run-migrations.js";
+import { migrateTestDatabase } from "./migrate-test-db.js";
 
 type App = Awaited<ReturnType<typeof buildApp>>;
 type Response = Awaited<ReturnType<typeof request>>;
 
 const COOKIE = "archanalyzer_session";
 const PASSWORD = "correct horse battery";
-const migrationsDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../migrations"
-);
 
 let app: App;
 
 before(async () => {
-  await runMigrations(pool, migrationsDir);
+  await migrateTestDatabase();
   app = await buildApp(loadAppConfig({}));
 });
 

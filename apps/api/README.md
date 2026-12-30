@@ -45,6 +45,40 @@ Run every command below in `apps/api`.
 | `COOKIE_SECURE` | No | `true` if `NODE_ENV=production`, otherwise `false` | Send the session cookie over HTTPS only |
 | `TRUST_PROXY` | Behind a proxy | none | Address or CIDR range of the reverse proxy, used to find the real client IP |
 
+## Routes
+
+Requests and responses use JSON. Errors look like `{ "error": "..." }`; invalid
+fields may also be listed under `details`.
+
+| Route | Purpose | Success |
+| --- | --- | --- |
+| `GET /api/health` | Check the server and the database | `200` |
+| `POST /api/auth/register` | Create an account and log in | `201 { user }` |
+| `POST /api/auth/login` | Log in | `200 { user }` |
+| `POST /api/auth/logout` | End the session | `200 { ok }` |
+| `GET /api/auth/me` | The logged-in user | `200 { user }` |
+| `POST /api/projects` | Create a project | `201 { project }` |
+| `GET /api/projects` | The user's projects, newest update first | `200 { projects }` |
+| `GET /api/projects/:id` | One project | `200 { project }` |
+| `PATCH /api/projects/:id` | Change the name, the description or both | `200 { project }` |
+| `DELETE /api/projects/:id` | Delete a project | `204`, no body |
+
+A project is `{ id, name, description, created_at, updated_at }`.
+
+- `name`: 1 to 60 characters after trimming, without control characters. It is
+  unique per user, ignoring case.
+- `description`: optional, up to 200 characters.
+
+Every project route needs the session cookie and works only on the logged-in
+user's projects.
+
+| Status | Meaning |
+| --- | --- |
+| `400` | Invalid input, or a `PATCH` without a name or a description |
+| `401` | Not logged in |
+| `404` | No such project, an invalid id, or another user's project |
+| `409` | The user already has a project with this name |
+
 ## Tests
 
 The tests create tables and rows. They use only `TEST_DATABASE_URL`, never fall
