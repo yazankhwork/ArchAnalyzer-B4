@@ -66,7 +66,7 @@ export const completeAnalysis: SourceAnalysis = {
       moduleOf('src/tasks/task-store.ts', 'group:tasks', 2, 1, 1),
       moduleOf('src/users/sign-in.ts', 'group:users', 3, 2, 1),
       moduleOf('src/users/user.ts', 'group:users', 1, 0, 1),
-      { ...moduleOf('postgresql', 'group:data', 0, null, null), name: 'PostgreSQL', path: null, kind: 'data-source', facts: {} },
+      { ...moduleOf('/postgresql', 'group:data', 0, null, null), name: 'PostgreSQL', path: null, kind: 'data-source', facts: {} },
     ],
     dependencies: [
       {
@@ -81,10 +81,11 @@ export const completeAnalysis: SourceAnalysis = {
       dependency('src/tasks/task-list.ts', 'src/shared/format.ts', 3, '../shared/format', 're-export'),
       dependency('src/tasks/task-list.ts', 'src/tasks/task-store.ts', 1, './task-store'),
       dependency('src/tasks/task-list.ts', 'src/users/user.ts', 2, '../users/user', 'type-import'),
-      dependency('src/tasks/task-store.ts', 'postgresql', 1, 'pg'),
+      dependency('src/tasks/task-store.ts', '/postgresql', 1, 'pg'),
       dependency('src/users/sign-in.ts', 'src/shared/format.ts', 2, '../shared/format'),
       dependency('src/users/sign-in.ts', 'src/users/user.ts', 1, './user', 'type-import'),
     ],
+    otherImports: [{ path: 'src/tasks/task-store.ts', line: 1, specifier: 'pg', form: 'import', target: 'external', name: 'pg' }],
     coverage: { complete: true, analysedFiles: 6, failedFiles: [], missing: 0, excluded: 0, unverified: 0, affectedComponentIds: [] },
     files: completeFiles,
     factsVersion: '1',
@@ -98,7 +99,7 @@ export const completeAnalysis: SourceAnalysis = {
         ],
       },
       {
-        target: 'component', targetId: 'component:postgresql', field: 'kind', value: 'data-source', confidence: null,
+        target: 'component', targetId: 'component:/postgresql', field: 'kind', value: 'data-source', confidence: null,
         signals: [{ signal: 'package-name', description: 'The package "pg" connects to PostgreSQL', supports: 'data-source', weight: 1 }],
       },
       {
@@ -147,6 +148,7 @@ export const skippedFileAnalysis: SourceAnalysis = {
     groups: [{ id: 'group:app', name: 'App', description: '', isShared: false, tierId: null, origin: 'suggested' }],
     components: [moduleOf('src/user.ts', 'group:app', 1, 0, 1)],
     dependencies: [],
+    otherImports: [],
     coverage: { complete: false, analysedFiles: 1, failedFiles: [], missing: 0, excluded: 0, unverified: 0, affectedComponentIds: [] },
     files: skippedFileFiles,
     factsVersion: '1',
@@ -167,6 +169,7 @@ export const skippedImportAnalysis: SourceAnalysis = {
     coverage: { ...skippedFileAnalysis.architecture.coverage, excluded: 1, affectedComponentIds: ['component:src/user.ts'] },
     files: skippedImportFiles,
     components: [moduleOf('src/user.ts', 'group:app', 2, 1, 0)],
+    otherImports: [{ path: 'src/user.ts', line: 1, specifier: './main', form: 'import', target: 'excluded', name: null }],
   },
   unresolved: [{ path: 'src/user.ts', line: 1, specifier: './main', status: 'excluded', reason: 'The file is too large' }],
 };
@@ -214,6 +217,13 @@ export const incompleteAnalysis: SourceAnalysis = {
       moduleOf('src/tasks/task-list.ts', 'group:tasks', 1, 0, 1),
     ],
     dependencies: [dependency('src/app.ts', 'src/tasks/task-list.ts', 1, './tasks/task-list')],
+    otherImports: [
+      { path: 'src/app.ts', line: 2, specifier: './styles.css', form: 'side-effect-import', target: 'excluded', name: null },
+      { path: 'src/app.ts', line: 3, specifier: './generated/client', form: 'import', target: 'unverified', name: null },
+      { path: 'src/app.ts', line: 4, specifier: '@/shared/format', form: 'import', target: 'unverified', name: null },
+      { path: 'src/app.ts', line: 5, specifier: './config/settings', form: 'import', target: 'unverified', name: null },
+      { path: 'src/app.ts', line: 6, specifier: './old-panel', form: 'import', target: 'missing', name: null },
+    ],
     coverage: {
       complete: false, analysedFiles: 2, failedFiles: ['src/broken.ts'],
       missing: 1, excluded: 1, unverified: 3,
@@ -246,6 +256,7 @@ export const partialAnalysis: SourceAnalysis = {
   architecture: {
     ...incompleteAnalysis.architecture,
     coverage: { ...incompleteAnalysis.architecture.coverage, missing: 0, unverified: 4 },
+    otherImports: incompleteAnalysis.architecture.otherImports.map((i) => (i.target === 'missing' ? { ...i, target: 'unverified' } : i)),
   },
   unresolved: incompleteAnalysis.unresolved.map((item) =>
     item.status === 'missing' ? { ...item, status: 'unverified', reason: 'The list of files is not complete' } : item,

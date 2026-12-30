@@ -27,6 +27,7 @@ export const largeArchitecture: Architecture = {
       evidence: [{ path: `src/c${number(i)}.ts`, line: k + 1, specifier: `./c${number(t)}`, form: 'import' as const }],
     })),
   ),
+  otherImports: [],
   coverage: { complete: true, analysedFiles: 100, failedFiles: [], missing: 0, excluded: 0, unverified: 0, affectedComponentIds: [] },
   files: Array.from({ length: 100 }, (_, i) => {
     const targets = [i + 1, i + 7].filter((t) => t < 100);

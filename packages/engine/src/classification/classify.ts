@@ -28,6 +28,7 @@ export interface ClassifiedSystem extends KnownSystem {
 
 /** Everything that Y6 needs to build the components of the architecture. All values are suggestions. */
 export interface ClassificationResult {
+  /** Always all tiers, also empty ones, so that a person can choose each of them in a correction. */
   tiers: Tier[];
   groups: Group[];
   files: ClassifiedFile[];
@@ -50,9 +51,8 @@ export function classify(files: SourceFileFacts[], imports: ImportWithTarget[], 
   const groups = classifyGroups(classified, found, imports, weights);
   const systems = findSystems(imports);
   const all = [...groups.map(({ group }) => group), ...systemGroups(systems)].sort((a, b) => (a.id < b.id ? -1 : 1));
-  const usedTiers = new Set([...classified, ...systems, ...all].map(({ tierId }) => tierId));
   return {
-    tiers: TIERS.filter(({ id }) => usedTiers.has(id)).map((tier) => ({ ...tier })),
+    tiers: TIERS.map((tier) => ({ ...tier })),
     groups: all,
     files: classified,
     systems,

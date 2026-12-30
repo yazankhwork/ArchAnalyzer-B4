@@ -48,7 +48,7 @@ export const analysisBefore: Analysis = {
     limitFinding(
       'tasks',
       ['component:src/tasks/task-list.ts', 'component:src/tasks/task-store.ts'],
-      ['dependency:src/tasks/task-list.ts>src/shared/format.ts', 'dependency:src/tasks/task-list.ts>src/users/user.ts', 'dependency:src/tasks/task-store.ts>postgresql'],
+      ['dependency:src/tasks/task-list.ts>src/shared/format.ts', 'dependency:src/tasks/task-list.ts>src/users/user.ts', 'dependency:src/tasks/task-store.ts>/postgresql'],
     ),
   ],
 };
@@ -95,7 +95,7 @@ const bandFinding = (formula: Formula, group: 'app' | 'tasks' | 'users', v: numb
     app: { componentIds: ['component:src/app.ts'], dependencyIds: ['dependency:src/app.ts>src/tasks/task-list.ts', 'dependency:src/app.ts>src/users/sign-in.ts'] },
     tasks: {
       componentIds: ['component:src/tasks/task-list.ts', 'component:src/tasks/task-store.ts'],
-      dependencyIds: ['dependency:src/tasks/task-list.ts>src/shared/format.ts', 'dependency:src/tasks/task-list.ts>src/users/user.ts', 'dependency:src/tasks/task-store.ts>postgresql'],
+      dependencyIds: ['dependency:src/tasks/task-list.ts>src/shared/format.ts', 'dependency:src/tasks/task-list.ts>src/users/user.ts', 'dependency:src/tasks/task-store.ts>/postgresql'],
     },
     users: { componentIds: ['component:src/users/sign-in.ts', 'component:src/users/user.ts'], dependencyIds: ['dependency:src/users/sign-in.ts>src/shared/format.ts'] },
   };

@@ -137,6 +137,20 @@ test('the file facts agree with the components and the dependencies', () => {
   }
 });
 
+test('P13: every import is evidence of one dependency between files or one other import', () => {
+  const key = ({ path, line, specifier, form }) => `${path} ${line} ${specifier ?? ''} ${form}`;
+  for (const a of architectures) {
+    const pathOf = new Map(a.components.map((c) => [c.id, c.path]));
+    const between = a.dependencies.filter((d) => pathOf.get(d.targetId) !== null).flatMap((d) => d.evidence);
+    assert.deepEqual([...between, ...a.otherImports].map(key).sort(), a.files.flatMap((f) => f.imports.map((i) => key({ ...i, path: f.path }))).sort());
+  }
+  for (const [, { architecture, unresolved, externalPackages }] of Object.values(cases)) {
+    const unknown = architecture.otherImports.filter((i) => i.name === null);
+    assert.deepEqual(unknown.map((i) => [i.path, i.line, i.specifier, i.target]), unresolved.map((u) => [u.path, u.line, u.specifier, u.status]));
+    assert.deepEqual([...new Set(architecture.otherImports.filter((i) => i.target === 'external').map((i) => i.name))].sort(), externalPackages);
+  }
+});
+
 test('P4: compared analyses have the same architecture revision and measurement rules', () => {
   for (const [before, after] of [[example.analysisBefore, example.analysisAfter], [example.analysisBandBefore, example.analysisBandAfter]])
     assert.deepEqual([before.snapshotKey, before.measurementVersion], [after.snapshotKey, after.measurementVersion]);

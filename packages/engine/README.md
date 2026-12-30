@@ -14,9 +14,10 @@ All examples and formulas are synthetic. Never add research definitions to this 
 | Y1 Contracts | Finished, P1 to P10 wait for the agreement in F1 |
 | Y2 Source parsing | Finished, `packages/engine/src/parsing` |
 | Y3 Import resolution | Finished, `packages/engine/src/resolution` |
-| Y4 Project settings | `packages/engine/src/resolution`, waits for review. P11 waits for the agreement in F1 |
-| Y5 Classification | `packages/engine/src/classification`, waits for review. P12 waits for the agreement in F1 |
-| Y6 and later | Not started. `SourceEngine.analyseSource` does not exist yet |
+| Y4 Project settings | Finished, `packages/engine/src/resolution`. P11 waits for the agreement in F1 |
+| Y5 Classification | Finished, `packages/engine/src/classification`. P12 is on the list for F1 |
+| Y6 Dependency graph | `build-architecture.ts`, `coverage.ts`, `graph.ts`, waits for review. P13 waits for the agreement in F1 |
+| Y7 and later | Not started. `Engine.measure` does not exist yet |
 
 ## How an import gets its target
 
@@ -64,6 +65,18 @@ A **group** is the first folder with a meaning. Its tier is the tier of most of 
 The signal `dependencies` never asks whether a dependency is allowed. But tiers partly come from dependencies, so a later measurement that compares tiers with dependencies is not fully independent of them.
 
 **Proposed addition P12, for F1:** the engine never writes `value: null` in a `Classification` any more. The type stays, so stored results stay readable. Only the comment changes, and the example `group:shared` and the measurement `undecided_classifications` can go.
+
+## The dependency graph
+
+`sourceEngine.analyseSource(input)` (entry `@archanalyzer/engine/source`, server only) runs Y2 to Y6 and returns the architecture. `createGraph(architecture)` (entry `@archanalyzer/engine`, browser and server) connects its components.
+
+- Every file in `SourceInput.files` is one component, also without dependencies or if it cannot be parsed. Its ID comes from its path. Skipped files are no components. They appear in the coverage and the limitations.
+- An edge goes from the importing to the imported component. Several imports of one file are one edge with several pieces of evidence.
+- Unused, type-only and side-effect imports are edges too. `graph.importsOf(edge)` gives the details, so that each formula decides what it counts.
+- Every import is either evidence of an edge between files or an entry in `otherImports` (**proposed addition P13**): `external`, `built-in`, `missing`, `excluded` or `unverified`. An uncertain import is never an edge.
+- A known database or service is a component without a path. An import of its package is an edge to it, unless the whole statement is `import type`.
+- A correction changes only groups, tiers, kinds and shared marks. Then `createGraph` is called again. The function that applies corrections belongs to Package C (C4). Every file has its own tier, so correcting only the tier of a group does not change its files. This is an open question for F1.
+- **Support** is a tier of the classification. A formula that compares architectural layers must say which tiers it uses and must not include Support automatically.
 
 ## What is kept after the source text is deleted
 

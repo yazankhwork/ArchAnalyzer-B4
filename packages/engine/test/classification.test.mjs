@@ -157,7 +157,7 @@ test('a full-stack project with workspace packages', () => {
   });
   assert.equal(fileOf(result, 'packages/ui/src/button.tsx').groupId, 'group:packages/ui');
   assert.equal(result.groups.find((g) => g.id === 'group:packages/ui').isShared, true);
-  assert.deepEqual(result.systems.map((s) => [s.id, s.kind, s.packages]), [['component:postgresql', 'data-source', ['pg']]]);
+  assert.deepEqual(result.systems.map((s) => [s.id, s.kind, s.packages]), [['component:/postgresql', 'data-source', ['pg']]]);
   assert.deepEqual(result.tiers.map((t) => t.id), TIERS.map((t) => t.id));
 });
 
@@ -366,7 +366,7 @@ test('groups for tests, equal numbers of files, and systems keep a decision with
   const { value, signals } = decision(result, 'group:x');
   assert.equal(value, 'tier:interface');
   assert.equal(signals.at(-1).signal, 'tie-break');
-  assert.deepEqual(['kind', 'groupId', 'tierId'].map((field) => decision(result, 'component:postgresql', field).value), ['data-source', 'group:/data-sources', 'tier:data']);
+  assert.deepEqual(['kind', 'groupId', 'tierId'].map((field) => decision(result, 'component:/postgresql', field).value), ['data-source', 'group:/data-sources', 'tier:data']);
   assert.deepEqual(['tierId', 'isShared'].map((field) => decision(result, 'group:/data-sources', field).value), ['tier:data', false]);
 });
 

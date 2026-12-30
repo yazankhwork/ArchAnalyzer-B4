@@ -1,6 +1,6 @@
 import type { Classification } from './classification.ts';
 import type { SourceFileFacts } from './source-facts.ts';
-import type { Coverage } from './source.ts';
+import type { Coverage, UnresolvedStatus } from './source.ts';
 
 /**
  * - `observed`: a fact from the source code.
@@ -28,7 +28,10 @@ export interface Group {
 }
 
 export interface Component {
-  /** Stable: the same path gives the same ID in every import. */
+  /**
+   * Stable: the same path gives the same ID in every import. `component:<path>` for a file, and
+   * `component:/<name>` without an own file, which no path can have.
+   */
   id: string;
   name: string;
   description: string;
@@ -66,8 +69,35 @@ export interface DependencyEvidence {
 }
 
 /**
+ * Proposed addition P13: an import that does not lead to one certain file of the project.
+ * Together with the evidence of the dependencies between files, every import is listed exactly once.
+ */
+export interface OtherImport {
+  path: string;
+  /** First line is 1. */
+  line: number;
+  /** Empty if the name is calculated while the program runs. */
+  specifier: string;
+  form: ImportForm;
+  /**
+   * - `external`: an installed package or a web address. If it connects to a known system such as
+   *   a database, there is also a dependency on the component of this system.
+   * - `built-in`: a module of Node.js.
+   * - Otherwise the target is unknown, see `UnresolvedStatus`. It is never a dependency.
+   */
+  target: 'external' | 'built-in' | UnresolvedStatus;
+  /** Name of the package or module, for example `pg` for `pg/lib/client`. `null` if the target is unknown. */
+  name: string | null;
+}
+
+/**
  * One directed edge: `sourceId` depends on `targetId`. There is at most one edge
  * for each direction. Repeated imports are additional evidence, not additional edges.
+ * A file that imports itself has an edge to itself.
+ *
+ * Unused and type-only imports are edges too. The evidence leads to the `ImportFact` in
+ * `Architecture.files` with the same path, line, specifier and form, which says how the import is used.
+ * An `import type` of a package does not connect to its system, so leave out `typeOnly` facts there.
  */
 export interface Dependency {
   id: string;
@@ -82,6 +112,8 @@ export interface Architecture {
   groups: Group[];
   components: Component[];
   dependencies: Dependency[];
+  /** Proposed addition P13: in the order of the files and lines. Corrections never change it. */
+  otherImports: OtherImport[];
   coverage: Coverage;
   /** Proposed addition P10: one entry for each component with a path, sorted by path. Corrections never change it. */
   files: SourceFileFacts[];

@@ -9,7 +9,7 @@ export type Target =
   | { kind: 'built-in'; name: string }
   | Unresolved;
 
-export type Unresolved = { kind: 'unresolved'; status: UnresolvedStatus; reason: string };
+export type Unresolved = { kind: 'unresolved'; status: UnresolvedStatus; reason: string; /** Only for `excluded`. */ skipReason?: SkipReason };
 
 /** `alias`: `paths` in tsconfig.json. `package-imports`: a name with `#` from package.json. */
 export type Via = 'relative' | 'alias' | 'base-url' | 'workspace' | 'package-imports';
@@ -27,7 +27,7 @@ export function unverified(reason: string): Unresolved {
 }
 
 export function excluded(reason: SkipReason): Unresolved {
-  return { kind: 'unresolved', status: 'excluded', reason: EXCLUDED[reason] };
+  return { kind: 'unresolved', status: 'excluded', reason: EXCLUDED[reason], skipReason: reason };
 }
 
 const EXCLUDED: Record<SkipReason, string> = {

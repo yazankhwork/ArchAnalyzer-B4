@@ -75,13 +75,14 @@ function lookUp<T>(table: Map<string, T>, specifier: string): T | undefined {
 }
 
 export interface KnownSystem {
+  /** With `/` after the colon, so that no file can have the same ID. */
   id: string;
   name: string;
   kind: Exclude<ComponentKind, 'module'>;
 }
 
 const system = (kind: KnownSystem['kind'], id: string, name: string, packages: string) =>
-  packages.split(' ').map((p) => [p, { id: `component:${id}`, name, kind }] as const);
+  packages.split(' ').map((p) => [p, { id: `component:/${id}`, name, kind }] as const);
 
 /** Packages that connect to one clear system. An ORM such as `typeorm` does not say which database it uses. */
 const SYSTEMS = new Map<string, KnownSystem>([
