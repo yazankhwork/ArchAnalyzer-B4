@@ -1,0 +1,13 @@
+{
+  "name": "@archanalyzer/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.22.0 <23" },
+  "exports": { ".": "./src/index.ts", "./source": "./src/source.ts" },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "dependencies": { "@archanalyzer/contracts": "*", "typescript": "6.0.3" }
+}

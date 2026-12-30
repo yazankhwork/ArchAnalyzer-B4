@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The engine contains no user interface. Without this line, its words would create unused styles. */
+@source not "../../packages";
 
 /*
  * Design tokens for the light and dark interface.
