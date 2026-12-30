@@ -14,3 +14,9 @@ export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   allowExitOnIdle: true,
 });
+
+// Without a listener, losing an idle connection (for example when PostgreSQL
+// restarts) would crash the process. The pool replaces the connection itself.
+pool.on("error", (error) => {
+  console.error("Idle PostgreSQL connection lost:", error.message);
+});

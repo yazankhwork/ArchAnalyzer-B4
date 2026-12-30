@@ -1,5 +1,6 @@
 import { buildApp } from "./app.js";
 import { parsePort, resolveHost } from "./config.js";
+import { pool } from "./db/pool.js";
 
 async function start() {
   // Importing the app loads apps/api/.env, so PORT and HOST can be set there.
@@ -16,6 +17,20 @@ async function start() {
       );
     }
     throw error;
+  }
+
+  // Finish open requests and close the database connections before exiting.
+  const shutdown = async () => {
+    await app.close();
+    await pool.end();
+  };
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      shutdown().catch((error: unknown) => {
+        app.log.error(error);
+        process.exit(1);
+      });
+    });
   }
 }
 

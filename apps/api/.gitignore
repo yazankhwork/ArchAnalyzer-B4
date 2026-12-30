@@ -1,0 +1,3 @@
+# Environment files hold credentials. Only the template is committed.
+.env*
+!.env.example

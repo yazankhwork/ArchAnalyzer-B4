@@ -6,15 +6,20 @@ import dotenv from "dotenv";
 
 const TEST_DATABASE = "archanalyzer_test";
 const testsDir = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(testsDir, "../.env"), quiet: true });
+// Read .env into a separate object so other development settings do not leak into the tests.
+const fileEnv: Record<string, string> = {};
+dotenv.config({ path: path.resolve(testsDir, "../.env"), processEnv: fileEnv, quiet: true });
 
-const source = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
-if (!source) {
+// There is no fallback to DATABASE_URL: the tests write data, so the disposable
+// database must always be named explicitly.
+const testUrl = process.env.TEST_DATABASE_URL || fileEnv.TEST_DATABASE_URL;
+if (!testUrl) {
   throw new Error(
-    "Set TEST_DATABASE_URL, or DATABASE_URL in apps/api/.env, to run the tests."
+    "Set TEST_DATABASE_URL to a disposable database to run the tests. See apps/api/README.md."
   );
 }
+if (new URL(testUrl).pathname !== `/${TEST_DATABASE}`) {
+  throw new Error(`TEST_DATABASE_URL must point to a database named "${TEST_DATABASE}".`);
+}
 
-const url = new URL(source);
-url.pathname = `/${TEST_DATABASE}`;
-process.env.DATABASE_URL = url.href;
+process.env.DATABASE_URL = testUrl;
