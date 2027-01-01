@@ -3,12 +3,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { diskFetch, memoryStorage, readFixtures, response, switchableStorage } from './helpers.js';
-import { createStorage, STORAGE_PREFIX } from '../src/data/repositories/storage.js';
-import { FixtureLoadError, fixtureUrl, loadFixtures } from '../src/data/repositories/fixture-loader.js';
-import { createProjectRepository, PROJECTS_KEY } from '../src/data/repositories/project-repository.js';
-import { ACCOUNT_KEY, createSessionRepository, SESSION_KEY } from '../src/data/repositories/session-repository.js';
-import { createDemoAnalysisRepository } from '../src/data/repositories/demo-analysis-repository.js';
-import { initializeRepositories } from '../src/data/repositories/index.js';
+import { createStorage, STORAGE_PREFIX } from '../../src/legacy/data/repositories/storage.js';
+import { FixtureLoadError, fixtureUrl, loadFixtures } from '../../src/legacy/data/repositories/fixture-loader.js';
+import { createProjectRepository, PROJECTS_KEY } from '../../src/legacy/data/repositories/project-repository.js';
+import { ACCOUNT_KEY, createSessionRepository, SESSION_KEY } from '../../src/legacy/data/repositories/session-repository.js';
+import { createDemoAnalysisRepository } from '../../src/legacy/data/repositories/demo-analysis-repository.js';
+import { initializeRepositories } from '../../src/legacy/data/repositories/index.js';
 
 let counter = 0;
 const ids = () => `p-test-${(counter += 1)}`;

@@ -10,7 +10,7 @@ import {
   matchRoute,
   parseHash,
   runGuards,
-} from '../src/app/router.js';
+} from '../../src/legacy/app/router.js';
 
 describe('parseHash', () => {
   it('splits path, segments and query', () => {

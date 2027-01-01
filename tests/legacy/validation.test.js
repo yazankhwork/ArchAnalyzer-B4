@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DESCRIPTION_MAX, PROJECT_NAME_MAX } from '../src/data/repositories/project-repository.js';
+import { DESCRIPTION_MAX, PROJECT_NAME_MAX } from '../../src/legacy/data/repositories/project-repository.js';
 import {
   collectErrors,
   LIMITS,
@@ -13,7 +13,7 @@ import {
   validateNewPassword,
   validatePasswordConfirmation,
   validateProjectName,
-} from '../src/shared/utils/validation.js';
+} from '../../src/legacy/shared/utils/validation.js';
 
 describe('email', () => {
   it('accepts well-formed addresses', () => {

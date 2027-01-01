@@ -3,8 +3,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { APP_NAME, MAIN_NAV, buildNavItems } from '../src/app/layout.js';
-import { ROUTES, hrefFor, matchRoute } from '../src/app/router.js';
+import { APP_NAME, MAIN_NAV, buildNavItems } from '../../src/legacy/app/layout.js';
+import { ROUTES, hrefFor, matchRoute } from '../../src/legacy/app/router.js';
 
 describe('main navigation model', () => {
   it('has the five wireframe tabs in order (spec pp. 4-9)', () => {

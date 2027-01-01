@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { sampleArchitecture } from './helpers.js';
-import * as model from '../src/features/architecture-editor/editor-model.js';
+import * as model from '../../src/legacy/features/architecture-editor/editor-model.js';
 
 const empty = () => ({ id: 'a', type: 'planned', demoKey: null, groups: [], components: [], dependencies: [] });
 

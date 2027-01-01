@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const DATA_DIR = fileURLToPath(new URL('../public/data/', import.meta.url));
+export const DATA_DIR = fileURLToPath(new URL('../../public/data/', import.meta.url));
 
 export function readFixture(file) {
   return JSON.parse(readFileSync(`${DATA_DIR}${file}`, 'utf8'));

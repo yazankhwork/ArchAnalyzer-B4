@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { countDependencies, DATA_DIR, onlineStoreDataset, readFixtures, sampleArchitecture } from './helpers.js';
-import { withComponentMoved } from '../src/shared/utils/architecture.js';
+import { withComponentMoved } from '../../src/legacy/shared/utils/architecture.js';
 
 const FILES = ['projects.json', 'architectures.json', 'demo-analysis.json'];
 

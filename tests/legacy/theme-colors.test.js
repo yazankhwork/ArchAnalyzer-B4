@@ -11,25 +11,25 @@ import { fileURLToPath } from 'node:url';
 import { FakeElement, installFakeDom } from './fake-dom.js';
 import { diskFetch, memoryStorage, sampleArchitecture } from './helpers.js';
 import { contrast, CSS_OUTSIDE_TOKENS, CSS_TEXT, TOKENS } from './theme-tokens.js';
-import { hrefFor, matchRoute } from '../src/app/router.js';
-import { createStore } from '../src/app/state.js';
-import { initializeRepositories } from '../src/data/repositories/index.js';
-import { mount as mountAnalysis } from '../src/features/analysis/index.js';
-import { mount as mountEditor } from '../src/features/architecture-editor/index.js';
-import { mount as mountAuth } from '../src/features/auth/index.js';
-import { mount as mountProjects } from '../src/features/projects/index.js';
-import { mount as mountRecommendations } from '../src/features/recommendations/index.js';
-import { mount as mountSimulation } from '../src/features/simulation/index.js';
-import { renderArchitectureGraph } from '../src/shared/components/graph.js';
-import { buttonClass } from '../src/shared/components/ui.js';
+import { hrefFor, matchRoute } from '../../src/legacy/app/router.js';
+import { createStore } from '../../src/legacy/app/state.js';
+import { initializeRepositories } from '../../src/legacy/data/repositories/index.js';
+import { mount as mountAnalysis } from '../../src/legacy/features/analysis/index.js';
+import { mount as mountEditor } from '../../src/legacy/features/architecture-editor/index.js';
+import { mount as mountAuth } from '../../src/legacy/features/auth/index.js';
+import { mount as mountProjects } from '../../src/legacy/features/projects/index.js';
+import { mount as mountRecommendations } from '../../src/legacy/features/recommendations/index.js';
+import { mount as mountSimulation } from '../../src/legacy/features/simulation/index.js';
+import { renderArchitectureGraph } from '../../src/legacy/shared/components/graph.js';
+import { buttonClass } from '../../src/legacy/shared/components/ui.js';
 
-const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const SRC = fileURLToPath(new URL('../../src/legacy/', import.meta.url));
 const sources = Object.fromEntries(
   readdirSync(SRC, { recursive: true })
     .filter((f) => f.endsWith('.js'))
     .map((f) => [f.split(sep).join('/'), readFileSync(`${SRC}${f}`, 'utf8')]),
 );
-const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
 /* ---------- Which colours meet on the screens ---------- */
 

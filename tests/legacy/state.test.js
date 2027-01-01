@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { INITIAL_STATE, createStore } from '../src/app/state.js';
+import { INITIAL_STATE, createStore } from '../../src/legacy/app/state.js';
 
 describe('createStore: initialization', () => {
   it('starts from INITIAL_STATE by default', () => {

@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 
 import { FakeElement, installFakeDom } from './fake-dom.js';
 import { diskFetch, memoryStorage, switchableStorage } from './helpers.js';
-import { hrefFor } from '../src/app/router.js';
-import { createStore, INITIAL_STATE } from '../src/app/state.js';
-import { initializeRepositories } from '../src/data/repositories/index.js';
-import { mount as mountEditor } from '../src/features/architecture-editor/index.js';
-import { mount as mountProjects } from '../src/features/projects/index.js';
+import { hrefFor } from '../../src/legacy/app/router.js';
+import { createStore, INITIAL_STATE } from '../../src/legacy/app/state.js';
+import { initializeRepositories } from '../../src/legacy/data/repositories/index.js';
+import { mount as mountEditor } from '../../src/legacy/features/architecture-editor/index.js';
+import { mount as mountProjects } from '../../src/legacy/features/projects/index.js';
 
 beforeEach(installFakeDom);
 

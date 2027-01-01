@@ -6,7 +6,7 @@ import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { installFakeDom } from './fake-dom.js';
-import { openCreateProjectDialog } from '../src/features/projects/project-dialogs.js';
+import { openCreateProjectDialog } from '../../src/legacy/features/projects/project-dialogs.js';
 
 beforeEach(installFakeDom);
 

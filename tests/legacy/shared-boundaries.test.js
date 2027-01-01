@@ -8,9 +8,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROUTES } from '../src/app/router.js';
+import { ROUTES } from '../../src/legacy/app/router.js';
 
-const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const SRC = fileURLToPath(new URL('../../src/legacy/', import.meta.url));
 const DOM_HELPERS = 'shared/components/dom.js';
 const PURE_MODULES = [
   'features/architecture-editor/editor-model.js',

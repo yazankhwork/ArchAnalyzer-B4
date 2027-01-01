@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { readFixtures, switchableStorage } from './helpers.js';
-import { createProjectRepository, PROJECTS_KEY } from '../src/data/repositories/project-repository.js';
-import { createStorage } from '../src/data/repositories/storage.js';
-import { stateAfterRemoval, stateAfterReset } from '../src/features/projects/project-list.js';
-import { saveOutcome } from '../src/shared/utils/persistence.js';
+import { createProjectRepository, PROJECTS_KEY } from '../../src/legacy/data/repositories/project-repository.js';
+import { createStorage } from '../../src/legacy/data/repositories/storage.js';
+import { stateAfterRemoval, stateAfterReset } from '../../src/legacy/features/projects/project-list.js';
+import { saveOutcome } from '../../src/legacy/shared/utils/persistence.js';
 
 function deepFreeze(value) {
   if (value && typeof value === 'object') Object.values(value).forEach(deepFreeze);

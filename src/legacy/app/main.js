@@ -7,7 +7,7 @@
  * needs is passed in ctx: the route, the repositories, the store and a
  * navigation function. Features never import each other.
  */
-import '../styles/main.css';
+import '../../styles/main.css';
 
 import { createStore, INITIAL_STATE } from './state.js';
 import { createRouter, hrefFor } from './router.js';

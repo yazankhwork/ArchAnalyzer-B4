@@ -9,14 +9,14 @@ import { runInNewContext } from 'node:vm';
 import { FakeElement, installFakeDom } from './fake-dom.js';
 import { diskFetch, memoryStorage, switchableStorage } from './helpers.js';
 import { TOKENS } from './theme-tokens.js';
-import { themeToggle } from '../src/app/layout.js';
-import { initializeRepositories } from '../src/data/repositories/index.js';
-import { PROJECTS_KEY } from '../src/data/repositories/project-repository.js';
-import { SESSION_KEY } from '../src/data/repositories/session-repository.js';
-import { createStorage } from '../src/data/repositories/storage.js';
-import { createThemeRepository, DEFAULT_THEME, THEME_KEY, THEMES } from '../src/data/repositories/theme-repository.js';
-import { el } from '../src/shared/components/dom.js';
-import { menuButton } from '../src/shared/components/menu.js';
+import { themeToggle } from '../../src/legacy/app/layout.js';
+import { initializeRepositories } from '../../src/legacy/data/repositories/index.js';
+import { PROJECTS_KEY } from '../../src/legacy/data/repositories/project-repository.js';
+import { SESSION_KEY } from '../../src/legacy/data/repositories/session-repository.js';
+import { createStorage } from '../../src/legacy/data/repositories/storage.js';
+import { createThemeRepository, DEFAULT_THEME, THEME_KEY, THEMES } from '../../src/legacy/data/repositories/theme-repository.js';
+import { el } from '../../src/legacy/shared/components/dom.js';
+import { menuButton } from '../../src/legacy/shared/components/menu.js';
 
 /** Saved texts that are not a mode: wrong word, wrong type, damaged JSON. */
 const INVALID = ['dark', '"DARK"', '"blue"', '""', 'null', 'true', '1', '["dark"]', '{"theme":"dark"}', '"dark', ''];
@@ -89,7 +89,7 @@ describe('theme repository', () => {
 
 /* ---------- index.html ---------- */
 
-const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const indexHtml = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const headScript = /<head>[\s\S]*?<script>([\s\S]*?)<\/script>[\s\S]*?<\/head>/.exec(indexHtml)?.[1] ?? assert.fail('index.html has no inline script in its head');
 
 /** Add what index.html contains to the fake DOM: the root, the meta tags and <html>. */
@@ -355,13 +355,13 @@ describe('menus and the theme button', () => {
  * when boot() has finished. Everything else is the real code.
  */
 const mainModule = (() => {
-  const url = new URL('../src/app/main.js', import.meta.url);
+  const url = new URL('../../src/legacy/app/main.js', import.meta.url);
   const replaceOnce = (text, from, to) => {
     assert.equal(text.split(from).length, 2, `main.js contains ${JSON.stringify(from)} once`);
     return text.replace(from, () => to);
   };
   let text = readFileSync(url, 'utf8').replaceAll('\r\n', '\n');
-  text = replaceOnce(text, "import '../styles/main.css';", '');
+  text = replaceOnce(text, "import '../../styles/main.css';", '');
   text = replaceOnce(text, 'import.meta.env.BASE_URL', "'./'");
   text = replaceOnce(text, '\nboot();\n', '\nawait boot();\n');
   return text.replace(/(\bfrom )'(\.[^']+)'/g, (_, from, path) => `${from}'${new URL(path, url).href}'`);

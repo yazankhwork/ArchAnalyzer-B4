@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#e9eef5" />
     <script>
       // Apply a saved dark mode before the first paint, so the page does not
-      // flash. Key and format: src/data/repositories/theme-repository.js.
+      // flash. Key and format: src/legacy/data/repositories/theme-repository.js.
       try {
         if (localStorage.getItem('archanalyzer-b4:theme') === '"dark"') {
           document.documentElement.dataset.theme = 'dark';
@@ -35,6 +35,6 @@
     >
     <div id="app"></div>
     <noscript>ArchAnalyzer requires JavaScript to run.</noscript>
-    <script type="module" src="./src/app/main.js"></script>
+    <script type="module" src="./src/legacy/app/main.js"></script>
   </body>
 </html>

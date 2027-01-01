@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SRC = fileURLToPath(new URL('../src/', import.meta.url));
+const SRC = fileURLToPath(new URL('../../src/legacy/', import.meta.url));
 const files = readdirSync(SRC, { recursive: true })
   .filter((f) => f.endsWith('.js'))
   .map((f) => f.split(sep).join('/'));

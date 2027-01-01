@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-export const CSS_TEXT = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
+export const CSS_TEXT = readFileSync(new URL('../../src/styles/main.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ');
 
 const LIGHT_BLOCK = /@theme\s*\{([^}]*)\}/;
 const DARK_BLOCK = /:root\[data-theme="dark"\]\s*\{([^}]*)\}/;

@@ -4,13 +4,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { onlineStoreDataset, readFixtures, sampleArchitecture } from './helpers.js';
-import { describeFiles, filterProjects, openTarget, projectStats } from '../src/features/projects/project-list.js';
-import { estimatedPotential, filterFindings, findingCategories } from '../src/features/recommendations/finding-filters.js';
-import { buildProposed, findingOutcomes, formatDifference, normalizeMode } from '../src/features/simulation/simulation-model.js';
-import { computeGraphLayout, edgePoints } from '../src/shared/components/graph-layout.js';
-import { groupColors } from '../src/shared/components/graph.js';
-import { highlightFor } from '../src/features/analysis/analysis-view.js';
-import { withComponentMoved } from '../src/shared/utils/architecture.js';
+import { describeFiles, filterProjects, openTarget, projectStats } from '../../src/legacy/features/projects/project-list.js';
+import { estimatedPotential, filterFindings, findingCategories } from '../../src/legacy/features/recommendations/finding-filters.js';
+import { buildProposed, findingOutcomes, formatDifference, normalizeMode } from '../../src/legacy/features/simulation/simulation-model.js';
+import { computeGraphLayout, edgePoints } from '../../src/legacy/shared/components/graph-layout.js';
+import { groupColors } from '../../src/legacy/shared/components/graph.js';
+import { highlightFor } from '../../src/legacy/features/analysis/analysis-view.js';
+import { withComponentMoved } from '../../src/legacy/shared/utils/architecture.js';
 
 describe('dashboard project list', () => {
   const { projects } = readFixtures();
