@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AnalysisPage, HistoryPage } from '../features/analysis/index.ts';
 
 export interface ProjectScreen {
   /** Last part of the address: /projects/:projectId/<key> */
@@ -25,10 +26,10 @@ export const PROJECT_SCREENS: readonly ProjectScreen[] = [
   { key: 'source', label: 'Source code', purpose: 'Here you will upload a ZIP archive or choose a public GitHub repository.', element: null },
   // Package C: C1, C9 to C15
   { key: 'graph', label: 'Graph', purpose: 'Here you will explore the components and their dependencies, and correct wrong groups.', element: null },
-  { key: 'analysis', label: 'Analysis', purpose: 'Results of the formulas.', element: null },
+  { key: 'analysis', label: 'Analysis', purpose: 'Results of the formulas.', element: <AnalysisPage /> },
   // Package D: D9
   { key: 'findings', label: 'Findings', purpose: 'Here you will see findings with their evidence and a question for each of them.', element: null },
   // Package D: D4 to D7, D10
   { key: 'formulas', label: 'Formulas', purpose: 'Here you will read, change, restore and compare formulas.', element: null },
-  { key: 'history', label: 'History', purpose: 'Earlier analyses.', element: null },
+  { key: 'history', label: 'History', purpose: 'Earlier analyses.', element: <HistoryPage /> },
 ];
