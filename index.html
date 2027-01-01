@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="ArchAnalyzer - software architecture analysis and visualization platform prototype (Team B4, Braude College)."
+      content="ArchAnalyzer - software architecture analysis and visualization platform (Team B4, Braude College)."
     />
     <!-- Light is the default. theme-color repeats the color-app token of main.css. -->
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#e9eef5" />
     <script>
       // Apply a saved dark mode before the first paint, so the page does not
-      // flash. Key and format: src/legacy/data/repositories/theme-repository.js.
+      // flash. Key and format: src/shared/hooks/theme.tsx.
       try {
         if (localStorage.getItem('archanalyzer-b4:theme') === '"dark"') {
           document.documentElement.dataset.theme = 'dark';
@@ -27,14 +27,8 @@
     <title>ArchAnalyzer</title>
   </head>
   <body>
-    <a
-      href="#main-content"
-      data-skip-link
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-fg"
-      >Skip to main content</a
-    >
     <div id="app"></div>
     <noscript>ArchAnalyzer requires JavaScript to run.</noscript>
-    <script type="module" src="./src/legacy/app/main.js"></script>
+    <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
