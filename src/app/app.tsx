@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage, RegisterPage } from '../features/auth/index.ts';
+import { ProjectsPage } from '../features/projects/index.ts';
 import type { Services } from '../services/types.ts';
 import { ButtonLink, EmptyState, PageHeader } from '../shared/components/index.ts';
 import { MessagesProvider } from '../shared/hooks/messages.tsx';
@@ -45,7 +46,7 @@ export function App({ services }: { services: Services }) {
               <Route element={<RequireUser />}>
                 <Route element={<AppLayout />}>
                   <Route index element={<Navigate to={paths.projects} replace />} />
-                  <Route path="projects" element={<PendingScreen screen={{ key: 'projects', label: 'My projects', purpose: 'Here you will create and open projects.', element: null }} />} />
+                  <Route path="projects" element={<ProjectsPage />} />
                   <Route path="projects/:projectId" element={<ProjectLayout />}>
                     <Route index element={<Navigate to="analysis" replace />} />
                     {PROJECT_SCREENS.map((screen) => <Route key={screen.key} path={`${screen.key}/*`} element={screen.element ?? <PendingScreen screen={screen} />} />)}
