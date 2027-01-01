@@ -89,9 +89,6 @@ export function AppLayout() {
         <MessageArea />
         <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
       </main>
-      <footer className="px-4 py-4 text-center text-xs text-muted">
-        {APP_NAME}, Team B4. Source code is never executed. <Link to="/old" className="underline">Old HW1 screens</Link>
-      </footer>
     </div>
   );
 }
