@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { LoginPage, RegisterPage } from '../features/auth/index.ts';
 import { AnalysisPage } from '../features/analysis/index.ts';
+import { ExplanationPage } from '../features/explanation/index.ts';
 import { ProjectsPage } from '../features/projects/index.ts';
 import type { Services } from '../services/types.ts';
 import { ButtonLink, EmptyState, PageHeader } from '../shared/components/index.ts';
@@ -52,6 +53,7 @@ export function App({ services }: { services: Services }) {
                     <Route index element={<Navigate to="analysis" replace />} />
                     {PROJECT_SCREENS.map((screen) => <Route key={screen.key} path={`${screen.key}/*`} element={screen.element ?? <PendingScreen screen={screen} />} />)}
                     <Route path="analysis/:analysisId" element={<AnalysisPage />} />
+                    <Route path="analysis/:analysisId/explanation" element={<ExplanationPage />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                   <Route path={`${LEGACY_PATH.slice(1)}/*`} element={<LegacyHost />} />
