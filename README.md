@@ -1,208 +1,115 @@
 # ArchAnalyzer-B4
-Software Architecture Analysis and Visualization Platform – Advanced Web Development, Braude College, Team B4.
 
-## Status: HW1 frontend prototype
+Software Architecture Analysis and Visualization Platform. Advanced Web Development, Braude College, Team B4.
 
-ArchAnalyzer B4 is a client-side prototype. It runs entirely in the browser
-and has no backend. It shows how a user would:
+ArchAnalyzer reads existing source code, finds the components and their
+dependencies, calculates measurements with formulas that users can see and
+change, and explains every value.
 
-- sign in and manage architecture projects;
-- design or edit a planned architecture (logical components, individual
-  components and directed dependencies);
-- view an analysis of a planned or implemented architecture;
-- review findings and improvement approaches in the Architecture Improvement
-  Center and the Finding Explorer;
-- simulate a proposed change and compare architectures side by side.
+| Folder | Content | Package |
+| --- | --- | --- |
+| `src`, `tests`, `public` | React application | A, with screens of C and D |
+| `apps/api` | Server and database, see its own README | B |
+| `packages/engine` | Calculations, see its own README | Yazan |
+| `packages/contracts` | Shared types and hand-written examples | all |
 
-The interface has a light mode (the default) and a dark mode. The *Dark mode*
-/ *Light mode* button is in the header and under the sign-in and registration
-forms. Switching keeps unsaved work on the page, and the choice is remembered
-in this browser. The operating system's preference is not used.
+## Start
 
-**Analysis results are predefined demonstration data.** The prototype does not
-read or parse source code, does not extract dependencies and does not compute
-scores. Results are shown only for the sample Online Store architecture. For
-a model the user creates or edits, the app shows: *"Architecture evaluation
-will be available when the analysis engine is implemented."*
-
-## Technology stack
-
-| Area | Choice |
-| --- | --- |
-| Language | Vanilla JavaScript (ES Modules) |
-| Build tool / dev server | [Vite](https://vite.dev/) 8.4.2 |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) 4.3.5 via `@tailwindcss/vite` 4.3.5 |
-| Routing | Custom hash router (`#/...`) with guards |
-| State | Minimal centralized store (`getState`, `setState`, `subscribe`) |
-| Diagrams | SVG built with DOM APIs (no chart library) |
-| Tests | Node.js built-in test runner (`node:test`, `node:assert/strict`) |
-
-There is no UI framework, TypeScript, test framework or runtime dependency.
-
-## Requirements and running
-
-- Node.js `^20.19.0` or `>=22.12.0` (required by Vite 8)
-- npm (bundled with Node.js)
-
-```bash
-git clone https://github.com/yazankhwork/ArchAnalyzer-B4.git
-cd ArchAnalyzer-B4
-npm install
-npm run dev        # http://localhost:5173
-```
+Node.js 22.22 or later. Run `npm install` once, then:
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Build the production bundle into `dist/` |
-| `npm run preview` | Serve the built `dist/` locally |
-| `npm test` | Run the automated tests in `tests/` |
+| `npm run dev:examples` | Everything with example data. **No server needed** |
+| `npm run dev:mixed` | Real accounts and projects, example analyses. Needs the server |
+| `npm run dev` | Everything from the server |
+| `npm test` | All tests, except those of the server |
+| `npm run typecheck` | Check the types |
+| `npm run build` | Build into `dist/` |
 
-The build uses a relative base path and hash routing, so `dist/` works from
-any folder, including a nested path, without server configuration.
+The application always opens at `http://localhost:5173`, because the server
+accepts requests only from there. It expects the server at
+`http://localhost:4000`. Set `VITE_API_URL` for another address. While example
+data is used, every page says so.
 
-## Demo walkthrough
+## Status of the frontend (Package A)
 
-1. **Register** (name, email, password of 8+ characters) or **sign in** with
-   any well-formed email and any password. This is a demonstration session:
-   the password is checked only for format and is never stored.
-2. **Projects:** open *Online Store* (sample project, score 74). Search,
-   filter and sort the list. Create a project with *Upload Source Code*,
-   *Import Architecture* or *Design Architecture*. Rename or delete a project
-   from *More*.
-3. **Editor:** select elements, add groups, components and dependencies, move
-   a component, then try undo/redo, *Save* and *Save & Analyze*. Any edit
-   removes the sample results, and undo restores them.
-4. **Analysis:** switch between Planned and Implemented, change the highlight
-   mode, click components and dependencies, and toggle *Show mismatch
-   example*.
-5. **Recommendations:** filter and sort findings F001–F003, then open one in
-   the Finding Explorer. Choose an approach and select *Open What-if
-   simulation*.
-6. **Proposed Architecture:** the score changes from 74 to 88 (+14) when
-   CartValidator.js is relocated. Switch between the three comparison modes.
-   *Reset simulation* restores the original state.
-7. *Reset demo data* (bottom of Projects) restores the sample projects.
-
-## Screens and routes
-
-| Route | Screen |
+| Task | State |
 | --- | --- |
-| `#/login`, `#/register` | Login and Register (signed-out users only) |
-| `#/projects` | Project Dashboard (default route) |
-| `#/projects/:id/editor` | Architecture Editor |
-| `#/projects/:id/analysis?model=planned\|implemented` | Architecture Analysis |
-| `#/projects/:id/recommendations` | Architecture Improvement Center |
-| `#/projects/:id/recommendations/:findingId` | Finding Explorer (inside the Improvement Center) |
-| `#/projects/:id/simulation?mode=…` | Architecture Comparison & Simulation (*Proposed Architecture* tab) |
+| A1 to A6 | Built, and tested with the server of `feat/b3-projects` |
+| A7, A8, A11 | Built and tested with the examples of `packages/contracts`. Real data needs B5 |
+| A9 | Later. Not started |
+| A10 | Not possible yet: needs C9, C11, D9 and D11 |
 
-Project routes require a signed-in session and an existing project. Unknown
-addresses show *Page not found*, and unknown projects show *Project not
-found*.
+Sign-in and projects need `feat/b3-projects`, which is not part of this branch.
 
-## Project structure
+The HW1 screens without a replacement are under `#/old` and live in
+`src/legacy`. For A10, delete `src/legacy`, `tests/legacy`, `public/data` and
+`src/app/legacy-*`, and remove their route from `src/app/app.tsx`, the link from
+`src/app/layouts.tsx` and the rules about them from `tests/react`.
+
+## Structure of the frontend
 
 ```text
-index.html                     SPA entry point; applies a saved dark mode early
-vite.config.js                 Vite + Tailwind, relative base path
-public/data/                   Demonstration JSON (copied into dist/data/)
-  projects.json                Four sample projects
-  architectures.json           Online Store planned + implemented, Library System planned
-  demo-analysis.json           Predefined analysis, findings F001–F003, relocation result
 src/
-  app/                         Application core
-    main.js                    Boot, guards, route → feature mounting
-    router.js                  Hash router: parsing, matching, guards
-    state.js                   Centralized store
-    layout.js                  Auth and app layouts, navigation, messages
-  data/repositories/           Data access layer
-    fixture-loader.js          Only module that fetches the JSON files
-    storage.js                 Prefixed LocalStorage/SessionStorage wrapper
-    project-repository.js      Projects and their architectures (persisted)
-    session-repository.js      Demonstration session (name and email only)
-    demo-analysis-repository.js  Predefined results, keyed by demoKey
-    theme-repository.js        Light or dark mode (persisted)
-    index.js                   initializeRepositories()
-  features/                    One package per feature; index.js = controller
-    auth/                      Login, Register
-    projects/                  Dashboard, create/rename/delete dialogs
-    architecture-editor/       Editor model (pure), view, controller
-    analysis/                  Analysis view and controller
-    recommendations/           Improvement Center and Finding Explorer
-    simulation/                Proposed model, comparison modes
-  shared/
-    components/                Safe DOM helpers (dom.js), UI primitives, dialogs, menu,
-                               SVG graph + layout
-    utils/                     Pure functions without DOM: validation, architecture
-                               helpers, save-result messages
-  styles/main.css              Tailwind import, light and dark design tokens
-tests/                         node:test suites (*.test.js)
+  main.tsx             Start
+  app/                 Routes, access rules, layouts, tabs of a project
+  services/            Connection to the server, and stand-ins with example data
+  shared/components/   Buttons, fields, dialogs, tables, loading and error states
+  shared/hooks/        Session, theme, messages, project, loading data, forms
+  features/<name>/     Screens: auth, projects, analysis, explanation
+  styles/main.css      Colours of both modes
 ```
 
-Architecture documentation and diagrams are kept outside this repository.
+A feature uses only its own folder, `shared` and the types of `services`.
+`tests/react/source-rules.test.ts` checks this.
 
-### Dependency rules
+### For packages C and D: add a screen
 
-Checked by `tests/import-rules.test.js` and `tests/shared-boundaries.test.js`:
+1. Build it in `src/features/<name>` and export it from `index.ts`.
+2. Put it into `src/app/project-screens.tsx` as `element`.
 
-- The application core reaches features only through their `index.js`.
-- Features do not import each other or the data layer. Repositories reach
-  features through `ctx.repositories`.
-- `shared/utils` does not import `shared/components`, and shared code never
-  imports features.
-- `shared/utils` uses no DOM, and the pure modules (editor model, simulation
-  model, finding filters, project list, graph layout) never reach the DOM
-  helpers, not even indirectly.
-- The data layer does not import the app, features or UI components.
-- There are no circular imports.
+The tab, the access rules and the project are then already there:
 
-## Data and persistence
+```tsx
+import { ErrorState, LoadingState, PageHeader } from '../../shared/components/index.ts';
+import { useProject } from '../../shared/hooks/project.ts';
+import { useServices } from '../../shared/hooks/services.tsx';
+import { useResource } from '../../shared/hooks/use-resource.ts';
 
-- The JSON fixtures are loaded once at startup, relative to the page's base
-  path.
-- **LocalStorage keys:** `archanalyzer-b4:projects` holds projects and saved
-  planned models. `archanalyzer-b4:demo-account` holds the registered name
-  and email. `archanalyzer-b4:session` holds the session (in LocalStorage
-  with *Remember me*, otherwise in SessionStorage). `archanalyzer-b4:theme`
-  holds the light or dark mode; signing out and *Reset demo data* keep it. At
-  startup, `archanalyzer-b4:probe` is written and removed at once to test
-  whether storage works. No other key is touched, and `clear()` is never
-  called.
-- **Never stored:** passwords, hashes, tokens, uploaded file contents. For a
-  simulated upload, only the number of selected files is kept.
-- If storage is unavailable, changes stay in memory and a notice is shown. If
-  a later save fails (for example, storage is full), the app says that the
-  change was not saved and the editor shows *Not saved in this browser*.
-  The light or dark mode is the exception: if it cannot be saved, no message
-  is shown and the choice lasts until the page is closed.
-  Invalid saved data is ignored and the fixtures are used.
-
-## Testing
-
-```bash
-npm test
+export function GraphPage() {
+  const project = useProject();
+  const { analyses } = useServices();
+  const list = useResource(`graph:${project.id}`, (signal) => analyses.list(project.id, signal));
+  return (
+    <>
+      <PageHeader title="Graph" />
+      {list.status === 'loading' && <LoadingState />}
+      {list.status === 'error' && <ErrorState title="The graph could not be loaded" error={list.error} onRetry={list.reload} />}
+    </>
+  );
+}
 ```
 
-The app tests cover the router and guards, store, layout model, DOM helpers,
-fixture integrity and canonical values, storage, repositories, validation,
-the editor model (including undo/redo), feature logic (filters, simulation,
-graph layout), failed saves, the dashboard and editor controllers on a
-simulated DOM, light and dark mode (including color contrast), and import
-rules. `npm test` does not render the app in a real browser.
+- **Components:** run `npm run dev` and open `#/components` to see all of them.
+- **Forms:** `useForm` keeps the values, shows errors and prevents sending twice.
+- **Messages:** `useMessages().show('Saved.')`.
+- **Links:** use the functions in `src/shared/paths.ts`.
+- **New server calls:** add the function to `services/types.ts`, `services/http-services.ts` and the stand-in.
+- **Colours:** use only the tokens of `styles/main.css`, such as `bg-panel` and `text-muted`.
 
-## Known prototype limitations
+## Proposed analysis API (for B5)
 
-- No backend, database or real authentication. Accounts exist only in this
-  browser.
-- No source code analysis. Uploads only count the selected files, and an
-  upload project shows the sample implemented model, clearly labelled as
-  sample results.
-- Scores, cohesion, coupling, findings and the relocation result are
-  predefined values for the Online Store sample.
-- The real architecture analysis engine (dependency extraction and metric
-  calculation) is deferred to future development.
-- A project that was analyzed and then edited keeps its earlier score on the
-  dashboard. Whether an edit should clear the score is an open product
-  decision.
-- The editor uses forms and selects. Components cannot be dragged.
-- Data lives only in the browser's storage.
+The shared standards name two of these addresses but not their answers. The
+frontend is written against this proposal. Package B must confirm or change it.
+The types are in `src/services/types.ts`.
+
+| Request | Answer |
+| --- | --- |
+| `GET /api/projects/:id/analyses` | `{ analyses: AnalysisSummary[] }`, newest first |
+| `POST /api/projects/:id/analyses` | `{ analysis: AnalysisSummary }`. Calculates again with the saved architecture |
+| `GET /api/projects/:id/analyses/:analysisId` | `{ analysis: AnalysisRun }` |
+| `GET /api/projects/:id/analyses/:analysisId/explanation?formulaKey=&scopeId=` | `{ explanation: Step }` |
+
+- `AnalysisRun` contains the formula versions and the architecture of that time, so that an old analysis stays readable.
+- The server decides `outdated`.
+- Errors use the format of the other addresses: `{ error, details? }`.
